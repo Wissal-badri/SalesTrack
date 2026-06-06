@@ -10,12 +10,14 @@ import {
   LogOut, 
   Menu, 
   X,
-  TrendingUp
+  BookOpen
 } from 'lucide-react';
+import GuideModal from './GuideModal';
 
 const Sidebar = () => {
   const { user, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   const toggleSidebar = () => setIsOpen(!isOpen);
 
@@ -31,23 +33,24 @@ const Sidebar = () => {
         left: 0,
         right: 0,
         height: '60px',
-        background: 'hsla(var(--bg-card) / 0.8)',
+        background: 'rgba(14, 24, 38, 0.9)',
         backdropFilter: 'blur(12px)',
-        borderBottom: '1px solid hsl(var(--border-color))',
+        borderBottom: '1px solid var(--border-color)',
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '0 1.25rem',
         zIndex: 999
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <TrendingUp style={{ color: 'hsl(var(--primary))' }} size={24} />
-          <span style={{ fontWeight: 800, fontSize: '1.25rem', letterSpacing: '-0.03em' }}>SalesTrack</span>
+          <span style={{ fontWeight: 800, fontSize: '1.25rem', color: 'var(--text-main)', fontFamily: 'var(--font-heading)' }}>
+            Sales<span style={{ color: 'var(--color-gold)' }}>Track</span>
+          </span>
         </div>
         <button onClick={toggleSidebar} style={{
           background: 'none',
           border: 'none',
           cursor: 'pointer',
-          color: 'hsl(var(--text-main))'
+          color: 'var(--text-main)'
         }}>
           {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
@@ -56,13 +59,12 @@ const Sidebar = () => {
       {/* Sidebar Navigation */}
       <aside className={`sidebar ${isOpen ? 'open' : ''}`} style={{
         width: '280px',
-        background: 'hsla(var(--bg-card) / 0.75)',
-        backdropFilter: 'blur(16px)',
-        borderRight: '1px solid hsl(var(--border-color))',
+        background: 'var(--bg-card)',
+        borderRight: '1px solid var(--border-color)',
         display: 'flex',
         flexDirection: 'column',
         justifyContent: 'space-between',
-        padding: '2rem 1.5rem',
+        padding: '1.5rem',
         height: '100vh',
         position: 'sticky',
         top: 0,
@@ -70,28 +72,56 @@ const Sidebar = () => {
         transition: 'transform var(--transition-normal)'
       }}>
         <div>
-          {/* Logo & Header */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '3rem' }}>
+          {/* Top User Profile Card (Luxury Style) */}
+          <div className="premium-card" style={{ 
+            padding: '1.5rem 1rem',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            marginBottom: '2.5rem',
+            textAlign: 'center',
+            background: 'rgba(10, 17, 26, 0.5)'
+          }}>
             <div style={{
-              background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))',
-              width: '36px',
-              height: '36px',
-              borderRadius: 'var(--radius-sm)',
+              width: '56px',
+              height: '56px',
+              borderRadius: '50%',
+              background: 'linear-gradient(135deg, var(--color-gold), var(--color-gold-dark))',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              boxShadow: '0 4px 12px var(--glow-primary)'
+              fontWeight: 800,
+              fontSize: '1.5rem',
+              color: '#000',
+              marginBottom: '1rem',
+              boxShadow: '0 4px 15px rgba(212, 175, 55, 0.3)'
             }}>
-              <TrendingUp style={{ color: '#fff' }} size={20} />
+              {user.firstName[0]}{user.lastName[0]}
             </div>
-            <span style={{ fontWeight: 800, fontSize: '1.5rem', letterSpacing: '-0.03em' }}>SalesTrack</span>
+            <span style={{ 
+              fontWeight: 700, 
+              fontSize: '1rem', 
+              color: '#fff', 
+              fontFamily: 'var(--font-heading)',
+              marginBottom: '0.25rem' 
+            }}>
+              {user.firstName} {user.lastName}
+            </span>
+            <span className={`badge`} style={{ 
+              fontSize: '0.65rem',
+              background: 'transparent',
+              border: '1px solid var(--color-gold)',
+              color: 'var(--color-gold)'
+            }}>
+              {user.role}
+            </span>
           </div>
 
           {/* Navigation Links */}
           <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
             <NavLink to="/" end className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <LayoutDashboard size={18} />
-              Dashboard
+              Vue d'ensemble
             </NavLink>
 
             <NavLink to="/clients" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
@@ -101,19 +131,19 @@ const Sidebar = () => {
 
             <NavLink to="/visits" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <CalendarDays size={18} />
-              Visits
+              Visites
             </NavLink>
 
             <NavLink to="/orders" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
               <ShoppingBag size={18} />
-              Orders
+              Commandes
             </NavLink>
 
             {/* Admin and Manager User management tab */}
             {(user.role === 'ADMIN' || user.role === 'MANAGER') && (
               <NavLink to="/users" className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`}>
                 <Users size={18} />
-                User Accounts
+                Comptes Utilisateurs
               </NavLink>
             )}
           </nav>
@@ -121,78 +151,70 @@ const Sidebar = () => {
 
         {/* Footer info & Logout */}
         <div style={{
-          borderTop: '1px solid hsl(var(--border-color))',
-          paddingTop: '1.5rem',
           display: 'flex',
           flexDirection: 'column',
-          gap: '1rem'
+          gap: '1rem',
+          marginTop: '2rem'
         }}>
-          {/* User profile capsule */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-            <div style={{
-              width: '40px',
-              height: '40px',
-              borderRadius: '50%',
-              background: 'hsl(var(--primary) / 0.1)',
-              border: '1px solid hsl(var(--primary) / 0.3)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '1rem',
-              color: 'hsl(var(--primary))'
-            }}>
-              {user.firstName[0]}{user.lastName[0]}
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-              <span style={{ fontWeight: 600, fontSize: '0.875rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {user.firstName} {user.lastName}
-              </span>
-              <span className={`badge ${
-                user.role === 'ADMIN' ? 'badge-danger' : user.role === 'MANAGER' ? 'badge-warning' : 'badge-success'
-              }`} style={{ width: 'fit-content', marginTop: '0.25rem', padding: '0.125rem 0.375rem', fontSize: '0.65rem' }}>
-                {user.role}
-              </span>
-            </div>
-          </div>
-
-          <button onClick={logout} className="btn btn-secondary" style={{
+          <button onClick={() => setIsGuideOpen(true)} className="btn btn-secondary" style={{
             width: '100%',
-            justifyContent: 'flex-start',
-            gap: '0.75rem',
-            padding: '0.625rem 1rem'
+            justifyContent: 'center',
+            gap: '0.5rem'
+          }}>
+            <BookOpen size={16} />
+            Guide
+          </button>
+
+          <button onClick={logout} className="btn" style={{
+            background: 'transparent',
+            color: 'var(--text-muted)',
+            border: '1px solid var(--border-color)',
+            width: '100%',
+            justifyContent: 'center',
+            gap: '0.5rem'
+          }} onMouseEnter={(e) => {
+            e.currentTarget.style.color = 'var(--color-danger)';
+            e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.3)';
+            e.currentTarget.style.background = 'rgba(239, 68, 68, 0.05)';
+          }} onMouseLeave={(e) => {
+            e.currentTarget.style.color = 'var(--text-muted)';
+            e.currentTarget.style.borderColor = 'var(--border-color)';
+            e.currentTarget.style.background = 'transparent';
           }}>
             <LogOut size={16} />
-            Sign Out
+            Déconnexion
           </button>
         </div>
       </aside>
 
-      {/* Inject styling rules for mobile adaptive layout */}
+      <GuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+
+      {/* Inject styling rules for navigation links and mobile */}
       <style dangerouslySetInnerHTML={{__html: `
         .nav-link {
           display: flex;
           align-items: center;
           gap: 0.75rem;
-          padding: 0.75rem 1rem;
-          color: hsl(var(--text-muted));
+          padding: 0.875rem 1rem;
+          color: var(--text-muted);
           text-decoration: none;
           font-weight: 500;
           font-size: 0.9375rem;
           border-radius: var(--radius-sm);
-          transition: var(--transition-fast);
+          transition: all 0.3s ease;
+          border-left: 3px solid transparent;
         }
         
         .nav-link:hover {
-          color: hsl(var(--text-main));
-          background: hsl(var(--border-color) / 0.3);
+          color: var(--text-main);
+          background: rgba(255, 255, 255, 0.03);
+          border-left: 3px solid rgba(212, 175, 55, 0.3);
         }
         
         .nav-link.active {
-          color: #fff;
-          background: hsl(var(--primary) / 0.15);
-          border: 1px solid hsl(var(--primary) / 0.3);
-          box-shadow: 0 4px 12px hsl(var(--primary) / 0.05);
+          color: var(--color-gold);
+          background: linear-gradient(90deg, rgba(212, 175, 55, 0.05), transparent);
+          border-left: 3px solid var(--color-gold);
         }
         
         @media (max-width: 768px) {
@@ -208,8 +230,6 @@ const Sidebar = () => {
             transform: translateX(-100%) !important;
             width: 100% !important;
             max-width: 300px !important;
-            border-right: 1px solid hsl(var(--border-color)) !important;
-            border-top: 1px solid hsl(var(--border-color)) !important;
           }
           .sidebar.open {
             transform: translateX(0) !important;

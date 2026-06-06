@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { TrendingUp, Lock, Mail, AlertCircle } from 'lucide-react';
+import { Lock, Mail, Shield, Briefcase, UserCheck } from 'lucide-react';
 
 const Login = () => {
   const { login } = useAuth();
@@ -29,132 +29,224 @@ const Login = () => {
     }
   };
 
+  const autofill = (userEmail, userPass) => {
+    setEmail(userEmail);
+    setPassword(userPass);
+    setError('');
+  };
+
   return (
     <div style={{
       minHeight: '100vh',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      background: 'radial-gradient(circle at 10% 20%, hsl(var(--primary) / 0.08), transparent 40%), radial-gradient(circle at 90% 80%, hsl(var(--secondary) / 0.05), transparent 45%), hsl(var(--bg-main))',
-      padding: '1.5rem'
+      background: 'radial-gradient(ellipse at top, rgba(212, 175, 55, 0.05), transparent 50%), var(--bg-main)',
+      padding: '1.5rem',
+      position: 'relative',
+      overflow: 'hidden',
+      fontFamily: 'var(--font-sans)'
     }}>
-      <div className="glass-card" style={{
+      {/* Background Decor */}
+      <div style={{
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: '40vh',
+        background: 'linear-gradient(180deg, rgba(212, 175, 55, 0.03) 0%, transparent 100%)',
+        pointerEvents: 'none'
+      }} />
+
+      <div style={{
         width: '100%',
-        maxWidth: '420px',
-        padding: '2.5rem 2rem',
-        boxShadow: 'var(--shadow-lg), 0 0 40px hsl(var(--primary) / 0.08)'
+        maxWidth: '440px',
+        background: 'rgba(14, 24, 38, 0.8)',
+        backdropFilter: 'blur(24px)',
+        WebkitBackdropFilter: 'blur(24px)',
+        border: '1px solid rgba(255, 255, 255, 0.05)',
+        borderRadius: 'var(--radius-lg)',
+        padding: '3rem',
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.8)',
+        position: 'relative',
+        zIndex: 10
       }}>
-        {/* Brand Logo & Name */}
+        
+        {/* Gold Header Accent */}
         <div style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '0.75rem',
-          marginBottom: '2rem',
-          textAlign: 'center'
-        }}>
-          <div style={{
-            background: 'linear-gradient(135deg, hsl(var(--primary)), hsl(var(--secondary)))',
-            width: '48px',
-            height: '48px',
-            borderRadius: 'var(--radius-md)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 8px 24px var(--glow-primary)'
+          position: 'absolute',
+          top: 0,
+          left: '50%',
+          transform: 'translateX(-50%)',
+          width: '80px',
+          height: '2px',
+          background: 'var(--color-gold)',
+          boxShadow: '0 2px 10px rgba(212, 175, 55, 0.5)'
+        }} />
+
+        {/* Brand Header */}
+        <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
+          <h1 style={{ 
+            fontSize: '2.5rem', 
+            fontWeight: 800, 
+            letterSpacing: '-0.02em', 
+            margin: '0 0 0.5rem 0',
+            fontFamily: 'var(--font-heading)',
+            color: '#fff'
           }}>
-            <TrendingUp style={{ color: '#fff' }} size={26} />
-          </div>
-          <div>
-            <h2 style={{ fontSize: '1.75rem', fontWeight: 800, letterSpacing: '-0.03em' }}>Welcome Back</h2>
-            <p style={{ color: 'hsl(var(--text-muted))', fontSize: '0.875rem', marginTop: '0.25rem' }}>
-              Sign in to manage your commercial pipelines
-            </p>
+            Sales<span style={{ color: 'var(--color-gold)' }}>Track</span>
+          </h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem', fontWeight: 500 }}>
+            Accès au Portail Sécurisé
+          </p>
+        </div>
+
+        {/* Quick Login Test Accounts */}
+        <div style={{ marginBottom: '2rem' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center' }}>
+            <button type="button" onClick={() => autofill('admin@salestrack.com', 'admin123')} className="lux-pill">
+              <Shield size={14} /> Admin
+            </button>
+            <button type="button" onClick={() => autofill('manager@salestrack.com', 'manager123')} className="lux-pill">
+              <Briefcase size={14} /> Manager
+            </button>
+            <button type="button" onClick={() => autofill('commercial@salestrack.com', 'commercial123')} className="lux-pill">
+              <UserCheck size={14} /> Agent
+            </button>
           </div>
         </div>
 
-        {/* Error Alert */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
+          <div style={{ flex: 1, height: '1px', background: 'rgba(255, 255, 255, 0.05)' }}></div>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.1em' }}>ou via email</span>
+          <div style={{ flex: 1, height: '1px', background: 'rgba(255, 255, 255, 0.05)' }}></div>
+        </div>
+
+        {/* Error State */}
         {error && (
           <div style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.75rem',
-            background: 'hsl(var(--color-danger) / 0.15)',
-            border: '1px solid hsl(var(--color-danger) / 0.3)',
-            color: 'hsl(var(--color-danger))',
+            background: 'rgba(239, 68, 68, 0.1)',
+            border: '1px solid rgba(239, 68, 68, 0.2)',
+            color: 'var(--color-danger)',
             padding: '0.75rem 1rem',
             borderRadius: 'var(--radius-sm)',
             fontSize: '0.875rem',
             marginBottom: '1.5rem',
-            animation: 'shake 0.3s'
+            textAlign: 'center'
           }}>
-            <AlertCircle size={18} style={{ flexShrink: 0 }} />
-            <span>{error}</span>
+            {error}
           </div>
         )}
 
         {/* Form */}
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-          <div className="form-group">
-            <label className="form-label">Email Address</label>
+          <div className="form-group" style={{ margin: 0 }}>
             <div style={{ position: 'relative' }}>
               <input
                 type="email"
                 className="form-control"
-                style={{ width: '100%', paddingLeft: '2.5rem' }}
-                placeholder="you@company.com"
+                style={{ 
+                  width: '100%', 
+                  paddingLeft: '3rem', 
+                  height: '52px', 
+                  fontSize: '1rem',
+                  background: 'rgba(10, 17, 26, 0.5)',
+                  borderColor: 'rgba(255, 255, 255, 0.05)'
+                }}
+                placeholder="Adresse Email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-              <Mail size={16} style={{
+              <Mail size={18} style={{
                 position: 'absolute',
-                left: '1rem',
+                left: '1.25rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                color: 'hsl(var(--text-muted))'
+                color: 'var(--color-gold)'
               }} />
             </div>
           </div>
 
-          <div className="form-group">
-            <label className="form-label">Password</label>
+          <div className="form-group" style={{ margin: 0 }}>
             <div style={{ position: 'relative' }}>
               <input
                 type="password"
                 className="form-control"
-                style={{ width: '100%', paddingLeft: '2.5rem' }}
-                placeholder="••••••••"
+                style={{ 
+                  width: '100%', 
+                  paddingLeft: '3rem', 
+                  height: '52px', 
+                  fontSize: '1rem',
+                  background: 'rgba(10, 17, 26, 0.5)',
+                  borderColor: 'rgba(255, 255, 255, 0.05)'
+                }}
+                placeholder="Mot de passe"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
-              <Lock size={16} style={{
+              <Lock size={18} style={{
                 position: 'absolute',
-                left: '1rem',
+                left: '1.25rem',
                 top: '50%',
                 transform: 'translateY(-50%)',
-                color: 'hsl(var(--text-muted))'
+                color: 'var(--color-gold)'
               }} />
             </div>
           </div>
 
           <button
             type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%', marginTop: '0.5rem', height: '46px' }}
+            style={{ 
+              width: '100%', 
+              marginTop: '1rem', 
+              height: '52px',
+              fontSize: '1rem',
+              fontWeight: 700,
+              fontFamily: 'var(--font-heading)',
+              textTransform: 'uppercase',
+              letterSpacing: '0.05em',
+              background: 'linear-gradient(90deg, var(--color-gold), var(--color-gold-dark))',
+              color: '#000',
+              border: 'none',
+              borderRadius: 'var(--radius-sm)',
+              cursor: 'pointer',
+              boxShadow: '0 4px 15px rgba(212, 175, 55, 0.2)',
+              transition: 'all 0.3s ease'
+            }}
             disabled={loading}
+            onMouseEnter={(e) => e.currentTarget.style.boxShadow = '0 6px 20px rgba(212, 175, 55, 0.4)'}
+            onMouseLeave={(e) => e.currentTarget.style.boxShadow = '0 4px 15px rgba(212, 175, 55, 0.2)'}
           >
-            {loading ? 'Authenticating...' : 'Sign In'}
+            {loading ? 'Connexion en cours...' : 'Se Connecter'}
           </button>
         </form>
       </div>
 
       <style dangerouslySetInnerHTML={{__html: `
-        @keyframes shake {
-          0%, 100% { transform: translateX(0); }
-          25% { transform: translateX(-4px); }
-          75% { transform: translateX(4px); }
+        .lux-pill {
+          display: flex;
+          align-items: center;
+          gap: 0.4rem;
+          padding: 0.5rem 1rem;
+          border-radius: 20px;
+          font-size: 0.75rem;
+          font-weight: 600;
+          letter-spacing: 0.05em;
+          text-transform: uppercase;
+          cursor: pointer;
+          background: rgba(255, 255, 255, 0.03);
+          border: 1px solid rgba(255, 255, 255, 0.05);
+          color: var(--text-muted);
+          transition: all 0.3s ease;
+          font-family: var(--font-heading);
+        }
+
+        .lux-pill:hover {
+          color: var(--color-gold);
+          border-color: var(--color-gold);
+          background: rgba(212, 175, 55, 0.05);
         }
       `}} />
     </div>

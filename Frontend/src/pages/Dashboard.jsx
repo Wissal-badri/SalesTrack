@@ -5,10 +5,8 @@ import StatCard from '../components/StatCard';
 import { 
   Users, 
   CalendarCheck, 
-  TrendingUp, 
   CircleDollarSign, 
-  ShoppingBag,
-  BellRing
+  ShoppingBag
 } from 'lucide-react';
 import { 
   AreaChart, 
@@ -20,9 +18,46 @@ import {
   ResponsiveContainer,
   PieChart,
   Pie,
-  Cell,
-  Legend
+  Cell
 } from 'recharts';
+
+const ClockWidget = () => {
+  const [time, setTime] = useState(new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => setTime(new Date()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const timeString = time.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  const dateString = time.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+
+  return (
+    <div className="premium-card" style={{ 
+      padding: '1.25rem 2rem',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'flex-end',
+      justifyContent: 'center',
+      minWidth: '220px',
+      background: 'rgba(20, 34, 51, 0.4)'
+    }}>
+      <div style={{
+        fontSize: '2.5rem',
+        fontWeight: 300,
+        color: '#fff',
+        fontFamily: 'var(--font-heading)',
+        lineHeight: 1,
+        letterSpacing: '0.05em'
+      }}>
+        {timeString}
+      </div>
+      <div style={{ color: 'var(--color-gold)', fontSize: '0.875rem', marginTop: '0.5rem', textTransform: 'capitalize', letterSpacing: '0.05em' }}>
+        {dateString}
+      </div>
+    </div>
+  );
+};
 
 const Dashboard = () => {
   const { user } = useAuth();
@@ -45,12 +80,8 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div>
-        <h1>Dashboard</h1>
-        <p className="page-subtitle">Overview of sales performance</p>
-        <div className="glass-card" style={{ padding: '3rem', textAlign: 'center', color: 'hsl(var(--text-muted))' }}>
-          Loading stats...
-        </div>
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%' }}>
+        <div style={{ color: 'var(--color-gold)', fontSize: '1.25rem', fontFamily: 'var(--font-heading)' }}>Chargement des données...</div>
       </div>
     );
   }
@@ -58,101 +89,97 @@ const Dashboard = () => {
   const kpis = stats?.kpis || { activeClients: 0, totalClients: 0, totalVisits: 0, totalOrders: 0, totalRevenue: 0 };
   const charts = stats?.charts || { monthlyRevenue: [], visitsOutcome: [], clientCategories: [] };
 
-  const COLORS = ['hsl(var(--primary))', 'hsl(var(--secondary))', 'hsl(var(--color-success))', 'hsl(var(--color-warning))', 'hsl(var(--color-danger))'];
+  const PIE_COLORS = ['#d4af37', '#8b9eb3', '#ffffff', '#3b82f6', '#10b981'];
 
   return (
     <div>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-        <h1>Dashboard</h1>
-        <span className="badge badge-info">Role: {user.role}</span>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1rem' }}>
+        <div>
+          <h1 style={{ color: '#fff', letterSpacing: '-0.02em', fontSize: '2.5rem' }}>Tableau de Bord</h1>
+          <p className="page-subtitle" style={{ margin: 0, color: 'var(--color-gold)' }}>
+            {user.role === 'COMMERCIAL' 
+              ? `Aperçu de vos performances, ${user.firstName}.` 
+              : `Supervision globale de l'équipe.`
+            }
+          </p>
+        </div>
+        <ClockWidget />
       </div>
-      <p className="page-subtitle">
-        {user.role === 'COMMERCIAL' 
-          ? `Welcome back, ${user.firstName}. Tracking your personal targets.` 
-          : user.role === 'MANAGER' 
-            ? `Supervising team statistics for Manager: ${user.firstName}.`
-            : 'Company-wide global executive dashboard.'
-        }
-      </p>
 
       {/* KPI Stats Grid */}
       <div className="stats-grid">
         <StatCard 
-          title="Active Clients" 
-          value={`${kpis.activeClients} / ${kpis.totalClients}`}
+          title="Clients Actifs" 
+          value={`${kpis.activeClients}`}
           icon={Users}
-          description="Clients in active relations"
-          trend={`${kpis.totalClients ? Math.round((kpis.activeClients / kpis.totalClients) * 100) : 0}% Active`}
-          trendType="up"
+          description={`${kpis.totalClients} clients au total`}
         />
         <StatCard 
-          title="Total Revenue" 
+          title="Revenu Total" 
           value={`${kpis.totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
           icon={CircleDollarSign}
-          description="Validated/processed deals"
-          trend="Aggregated earnings"
-          trendType="up"
+          description="Chiffre d'affaires validé"
+          highlight={true}
         />
         <StatCard 
-          title="Logged Visits" 
+          title="Visites Enregistrées" 
           value={kpis.totalVisits}
           icon={CalendarCheck}
-          description="Client meetings logged"
-          trend="Interactions logged"
+          description="Rendez-vous clients"
         />
         <StatCard 
-          title="Total Orders" 
+          title="Commandes" 
           value={kpis.totalOrders}
           icon={ShoppingBag}
-          description="Total quotes & orders"
-          trend="Conversion pipeline"
+          description="Devis et commandes"
         />
       </div>
 
       {/* Graphs Layout */}
       <div className="dashboard-layout">
         {/* Revenue Area Chart */}
-        <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: '380px' }}>
+        <div className="premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: '380px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h3 style={{ fontSize: '1.125rem' }}>Revenue Trends</h3>
-            <span style={{ fontSize: '0.75rem', color: 'hsl(var(--text-muted))' }}>Last 6 Months</span>
+            <h3 style={{ fontSize: '1.125rem', color: '#fff' }}>Évolution des Revenus</h3>
+            <span style={{ fontSize: '0.75rem', color: 'var(--color-gold)', border: '1px solid var(--color-gold)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>6 Derniers Mois</span>
           </div>
           
-          <div style={{ flexGrow: 1, width: '100%', minHeight: '300px' }}>
+          <div style={{ flexGrow: 1, width: '100%', minHeight: '300px', marginTop: '1rem' }}>
             {charts.monthlyRevenue.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={charts.monthlyRevenue} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="hsl(var(--primary))" stopOpacity={0.4}/>
-                      <stop offset="95%" stopColor="hsl(var(--primary))" stopOpacity={0}/>
+                      <stop offset="5%" stopColor="var(--color-gold)" stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor="var(--color-gold)" stopOpacity={0}/>
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="hsl(var(--border-color) / 0.5)" strokeDasharray="3 3" />
-                  <XAxis dataKey="month" stroke="hsl(var(--text-muted))" fontSize={11} />
-                  <YAxis stroke="hsl(var(--text-muted))" fontSize={11} />
+                  <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" vertical={false} />
+                  <XAxis dataKey="month" stroke="var(--text-muted)" fontSize={11} tickLine={false} axisLine={false} />
+                  <YAxis stroke="var(--text-muted)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}€`} />
                   <Tooltip 
                     contentStyle={{ 
-                      background: 'hsl(var(--bg-card))', 
-                      borderColor: 'hsl(var(--border-color))',
+                      background: 'rgba(14, 24, 38, 0.95)', 
+                      borderColor: 'var(--color-gold)',
                       borderRadius: 'var(--radius-sm)',
-                      color: 'hsl(var(--text-main))'
+                      color: '#fff',
+                      boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)'
                     }} 
                   />
-                  <Area type="monotone" dataKey="revenue" stroke="hsl(var(--primary))" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" name="Revenue (€)" />
+                  <Area type="monotone" dataKey="revenue" stroke="var(--color-gold)" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" name="Revenu (€)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'hsl(var(--text-muted))' }}>
-                No revenue data recorded yet.
+              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)' }}>
+                Aucune donnée de revenu.
               </div>
             )}
           </div>
         </div>
 
         {/* Dynamic Category Pie Chart */}
-        <div className="glass-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: '380px' }}>
-          <h3 style={{ fontSize: '1.125rem' }}>Client Categories</h3>
+        <div className="premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: '380px' }}>
+          <h3 style={{ fontSize: '1.125rem', color: '#fff' }}>Répartition des Clients</h3>
           <div style={{ flexGrow: 1, width: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
             {charts.clientCategories.length > 0 ? (
               <>
@@ -165,18 +192,20 @@ const Dashboard = () => {
                         cy="50%"
                         innerRadius={60}
                         outerRadius={80}
-                        paddingAngle={5}
+                        paddingAngle={2}
                         dataKey="count"
                         nameKey="category"
+                        stroke="rgba(14, 24, 38, 1)"
+                        strokeWidth={2}
                       >
                         {charts.clientCategories.map((entry, index) => (
-                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                          <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
                         ))}
                       </Pie>
                       <Tooltip 
                         contentStyle={{ 
-                          background: 'hsl(var(--bg-card))', 
-                          borderColor: 'hsl(var(--border-color))',
+                          background: 'rgba(14, 24, 38, 0.95)', 
+                          borderColor: 'var(--color-gold)',
                           borderRadius: 'var(--radius-sm)'
                         }} 
                       />
@@ -184,33 +213,25 @@ const Dashboard = () => {
                   </ResponsiveContainer>
                 </div>
                 {/* Legend list */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.5rem', fontSize: '0.75rem', marginTop: '1rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: '0.5rem', fontSize: '0.8125rem', marginTop: '1rem' }}>
                   {charts.clientCategories.map((item, index) => (
-                    <div key={item.category} style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: COLORS[index % COLORS.length] }} />
-                      <span style={{ color: 'hsl(var(--text-muted))' }}>{item.category}: {item.count}</span>
+                    <div key={item.category} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                        <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: PIE_COLORS[index % PIE_COLORS.length] }} />
+                        <span style={{ color: 'var(--text-muted)' }}>{item.category}</span>
+                      </div>
+                      <span style={{ color: '#fff', fontWeight: 600 }}>{item.count}</span>
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'hsl(var(--text-muted))', textAlign: 'center' }}>
-                No clients added to categories yet.
+              <div style={{ height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', textAlign: 'center' }}>
+                Aucun client assigné.
               </div>
             )}
           </div>
         </div>
-      </div>
-
-      {/* Extra widgets */}
-      <div className="glass-card" style={{ marginTop: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <BellRing size={18} style={{ color: 'hsl(var(--secondary))' }} />
-          <h3 style={{ fontSize: '1.125rem' }}>Team Guidelines & Goals</h3>
-        </div>
-        <p style={{ color: 'hsl(var(--text-muted))', fontSize: '0.9375rem' }}>
-          Verify active prospects regularly. Keep client visit reports updated to enable accurate revenue projections. All finalized quotes must be shifted to the <strong>validé</strong> status for processing.
-        </p>
       </div>
     </div>
   );

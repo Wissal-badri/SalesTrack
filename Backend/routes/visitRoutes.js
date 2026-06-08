@@ -12,7 +12,7 @@ router.get('/:id', protect, getVisitById);
 router.post('/', protect, authorize('COMMERCIAL'), uploadVisitPhoto.array('photos', 10), createVisit);
 
 // PUT: COMMERCIAL only can update visits
-router.put('/:id', protect, authorize('COMMERCIAL'), updateVisit);
+router.put('/:id', protect, authorize('COMMERCIAL'), uploadVisitPhoto.array('photos', 10), updateVisit);
 
 // DELETE: all roles can delete visits (RBAC enforced in controller)
 router.delete('/:id', protect, deleteVisit);

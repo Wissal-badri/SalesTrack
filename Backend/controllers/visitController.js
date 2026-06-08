@@ -110,7 +110,8 @@ export const createVisit = async (req, res) => {
     }
 
     // Store relative paths for serving
-    const photoUrls = req.files ? req.files.map(file => `/uploads/visits/${file.filename}`) : [];
+    const folderName = req.uploadFolderName || '';
+    const photoUrls = req.files ? req.files.map(file => `/uploads/visits/${folderName}/${file.filename}`) : [];
     
     const lat = gpsLat ? parseFloat(gpsLat) : null;
     const lng = gpsLng ? parseFloat(gpsLng) : null;
@@ -157,12 +158,21 @@ export const updateVisit = async (req, res) => {
       return res.status(403).json({ message: 'Forbidden: Access denied' });
     }
 
+    // Process new uploaded photos if any
+    const folderName = req.uploadFolderName || '';
+    const newPhotos = req.files ? req.files.map(file => `/uploads/visits/${folderName}/${file.filename}`) : [];
+    
+    // Combine existing photos and new photos
+    const currentPhotos = visit.photoUrls || [];
+    const photoUrls = [...currentPhotos, ...newPhotos];
+
     await visit.update({
       date: date || visit.date,
       purpose: purpose || visit.purpose,
       comment: comment !== undefined ? comment : visit.comment,
       status: status || visit.status,
-      nonOrderReason: status === 'non-commande' ? nonOrderReason : (status === 'commande' ? null : visit.nonOrderReason)
+      nonOrderReason: status === 'non-commande' ? nonOrderReason : (status === 'commande' ? null : visit.nonOrderReason),
+      photoUrls: photoUrls
     });
 
     const updatedVisit = await Visit.findByPk(visit.id, {

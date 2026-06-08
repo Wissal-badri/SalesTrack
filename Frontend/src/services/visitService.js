@@ -34,8 +34,22 @@ export const createVisit = async (visitData, photoFiles) => {
   return response.data;
 };
 
-export const updateVisit = async (id, visitData) => {
-  const response = await api.put(`/visits/${id}`, visitData);
+export const updateVisit = async (id, visitData, photoFiles) => {
+  const formData = new FormData();
+  Object.entries(visitData).forEach(([key, val]) => {
+    if (val !== null && val !== undefined) {
+      formData.append(key, val);
+    }
+  });
+  if (photoFiles && photoFiles.length > 0) {
+    photoFiles.forEach(file => {
+      formData.append('photos', file);
+    });
+  }
+
+  const response = await api.put(`/visits/${id}`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
   return response.data;
 };
 

@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import userService from '../services/userService';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
-import { Plus, UserPlus, Mail, ShieldAlert, Edit2, Trash2, X } from 'lucide-react';
+import { Plus, UserPlus, Mail, ShieldAlert, Edit2, Trash2, X, Download } from 'lucide-react';
+import { exportToCSV } from '../utils/csvExport';
 
 const Users = () => {
   const { user } = useAuth();
@@ -123,15 +124,36 @@ const Users = () => {
   // Get list of potential managers (users who have MANAGER role)
   const managers = usersList.filter(u => u.role === 'MANAGER');
 
+  const handleExportCSV = () => {
+    const headers = ['Nom', 'Prénom', 'Email', 'Rôle', 'Manager Référent'];
+    const dataToExport = usersList.map(u => [
+      u.lastName,
+      u.firstName,
+      u.email,
+      u.role,
+      u.role === 'COMMERCIAL' 
+        ? (u.manager ? `${u.manager.firstName} ${u.manager.lastName}` : (u.managerId ? `Manager (ID: ${u.managerId})` : '-')) 
+        : '-'
+    ]);
+    exportToCSV(dataToExport, headers, 'utilisateurs_export.csv');
+  };
+
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
         <h1>User Accounts</h1>
-        {isAdmin && (
-          <button className="btn btn-primary" onClick={handleOpenCreateModal}>
-            <UserPlus size={16} /> Add User Account
-          </button>
-        )}
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          {(user.role === 'ADMIN' || user.role === 'MANAGER') && (
+            <button className="btn btn-secondary" onClick={handleExportCSV}>
+              <Download size={16} /> Exporter en CSV
+            </button>
+          )}
+          {isAdmin && (
+            <button className="btn btn-primary" onClick={handleOpenCreateModal}>
+              <UserPlus size={16} /> Add User Account
+            </button>
+          )}
+        </div>
       </div>
       <p className="page-subtitle">
         {isAdmin 
@@ -178,9 +200,9 @@ const Users = () => {
                     <td>
                       {u.role === 'COMMERCIAL' ? (
                         u.manager ? `${u.manager.firstName} ${u.manager.lastName}` : (
-                          u.managerId ? `Manager (ID: ${u.managerId})` : <span style={{ color: 'hsl(var(--text-muted))' }}>None</span>
+                          u.managerId ? `Manager (ID: ${u.managerId})` : <span style={{ color: 'hsl(var(--text-muted))' }}>-</span>
                         )
-                      ) : <span style={{ color: 'hsl(var(--text-muted))' }}>N/A</span>}
+                      ) : <span style={{ color: 'hsl(var(--text-muted))' }}>-</span>}
                     </td>
                     {isAdmin && (
                       <td style={{ textAlign: 'right' }}>

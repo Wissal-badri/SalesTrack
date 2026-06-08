@@ -3,7 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import clientService from '../services/clientService';
 import userService from '../services/userService';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
-import { Plus, Search, Edit2, Trash2, Eye, X, Filter } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, Eye, X, Filter, Download } from 'lucide-react';
+import { exportToCSV } from '../utils/csvExport';
 
 const Clients = () => {
   const { user } = useAuth();
@@ -112,13 +113,35 @@ const Clients = () => {
     }
   };
 
+  const handleExportCSV = () => {
+    const headers = ['Code Client', 'Nom Client', 'Ville', 'Canal', 'Catégorie', 'Commercial Assigné', 'Statut', 'Notes'];
+    const dataToExport = clients.map(c => [
+      c.code,
+      c.name,
+      c.city || '',
+      c.canal || '',
+      c.category || '',
+      c.assignedUser ? `${c.assignedUser.firstName} ${c.assignedUser.lastName}` : 'Non assigné',
+      c.status,
+      c.notes || ''
+    ]);
+    exportToCSV(dataToExport, headers, 'clients_export.csv');
+  };
+
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
         <h1>Base de Clients</h1>
-        <button className="btn btn-primary" onClick={handleOpenCreateModal}>
-          <Plus size={16} /> Ajouter un Client
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          {(user.role === 'ADMIN' || user.role === 'MANAGER') && (
+            <button className="btn btn-secondary" onClick={handleExportCSV}>
+              <Download size={16} /> Exporter en CSV
+            </button>
+          )}
+          <button className="btn btn-primary" onClick={handleOpenCreateModal}>
+            <Plus size={16} /> Ajouter un Client
+          </button>
+        </div>
       </div>
       <p className="page-subtitle">Gérez vos prospects et relations commerciales actives</p>
 

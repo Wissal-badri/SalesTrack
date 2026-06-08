@@ -107,7 +107,7 @@ const Login = () => {
             <button type="button" onClick={() => autofill('admin@salestrack.com', 'admin123')} className="lux-pill">
               <Shield size={14} /> Admin
             </button>
-            <button type="button" onClick={() => autofill('manager@salestrack.com', 'manager123')} className="lux-pill">
+            <button type="button" onClick={() => autofill('nadia.elfassi@salestrack.com', 'manager123')} className="lux-pill">
               <Briefcase size={14} /> Manager
             </button>
             <button type="button" onClick={() => autofill('commercial@salestrack.com', 'commercial123')} className="lux-pill">

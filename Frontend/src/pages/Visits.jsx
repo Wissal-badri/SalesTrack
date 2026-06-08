@@ -4,7 +4,8 @@ import visitService from '../services/visitService';
 import clientService from '../services/clientService';
 import VisitModal from '../components/VisitModal';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
-import { Plus, Calendar, Edit2, Trash2, Filter, Eye } from 'lucide-react';
+import { Plus, Calendar, Edit2, Trash2, Filter, Eye, Download } from 'lucide-react';
+import { exportToCSV } from '../utils/csvExport';
 
 const Visits = () => {
   const { user } = useAuth();
@@ -58,7 +59,7 @@ const Visits = () => {
   const handleSaveVisit = async (visitData, photoFiles) => {
     try {
       if (editingVisit) {
-        await visitService.updateVisit(editingVisit.id, visitData);
+        await visitService.updateVisit(editingVisit.id, visitData, photoFiles);
       } else {
         await visitService.createVisit(visitData, photoFiles);
       }
@@ -84,15 +85,37 @@ const Visits = () => {
   // Only COMMERCIAL can create/edit visits
   const canCreate = user.role === 'COMMERCIAL';
 
+  const handleExportCSV = () => {
+    const headers = ['Date', 'Client', 'Code Client', 'Commercial', 'Objectif', 'Résultat', 'Raison Non-Commande', 'Observations'];
+    const dataToExport = visits.map(v => [
+      v.date,
+      v.client ? v.client.name : '',
+      v.client ? v.client.code : '',
+      v.user ? `${v.user.firstName} ${v.user.lastName}` : '',
+      v.purpose,
+      v.status === 'commande' ? 'ORDER' : 'NO ORDER',
+      v.nonOrderReason || '',
+      v.comment || ''
+    ]);
+    exportToCSV(dataToExport, headers, 'visites_export.csv');
+  };
+
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
         <h1>Journal des Visites</h1>
-        {canCreate && (
-          <button className="btn btn-primary" onClick={handleOpenLogModal}>
-            <Plus size={16} /> Enregistrer une Visite
-          </button>
-        )}
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          {(user.role === 'ADMIN' || user.role === 'MANAGER') && (
+            <button className="btn btn-secondary" onClick={handleExportCSV}>
+              <Download size={16} /> Exporter en CSV
+            </button>
+          )}
+          {canCreate && (
+            <button className="btn btn-primary" onClick={handleOpenLogModal}>
+              <Plus size={16} /> Enregistrer une Visite
+            </button>
+          )}
+        </div>
       </div>
       <p className="page-subtitle">Suivi des interactions commerciales et résultats de visites</p>
 

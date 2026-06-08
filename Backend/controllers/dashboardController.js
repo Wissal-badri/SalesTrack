@@ -5,19 +5,34 @@ import { Op } from 'sequelize';
 export const getDashboardStats = async (req, res) => {
   const { role, id } = req.user;
 
-  // Scoping conditions
+  // Scoping Client
   let clientWhere = {};
-  let visitWhere = {};
-  let orderWhere = {};
-
+  let clientInclude = [];
   if (role === 'COMMERCIAL') {
     clientWhere.assignedUserId = id;
-    visitWhere.userId = id;
-    orderWhere.userId = id;
+    clientInclude = [{ model: User, as: 'assignedUser', attributes: [] }];
   } else if (role === 'MANAGER') {
-    clientWhere['$assignedUser.managerId$'] = id;
-    visitWhere['$user.managerId$'] = id;
-    orderWhere['$user.managerId$'] = id;
+    clientInclude = [{ model: User, as: 'assignedUser', attributes: [], where: { managerId: id }, required: true }];
+  }
+
+  // Scoping Visit
+  let visitWhere = {};
+  let visitInclude = [];
+  if (role === 'COMMERCIAL') {
+    visitWhere.userId = id;
+    visitInclude = [{ model: User, as: 'user', attributes: [] }];
+  } else if (role === 'MANAGER') {
+    visitInclude = [{ model: User, as: 'user', attributes: [], where: { managerId: id }, required: true }];
+  }
+
+  // Scoping Order
+  let orderWhere = {};
+  let orderInclude = [];
+  if (role === 'COMMERCIAL') {
+    orderWhere.userId = id;
+    orderInclude = [{ model: User, as: 'user', attributes: [] }];
+  } else if (role === 'MANAGER') {
+    orderInclude = [{ model: User, as: 'user', attributes: [], where: { managerId: id }, required: true }];
   }
 
   try {
@@ -27,70 +42,42 @@ export const getDashboardStats = async (req, res) => {
         ...clientWhere,
         status: 'actif'
       },
-      include: role !== 'ADMIN' ? [
-        {
-          model: User,
-          as: 'assignedUser',
-          attributes: []
-        }
-      ] : []
+      include: clientInclude
     });
 
     // Total Clients Count
     const totalClientsCount = await Client.count({
       where: clientWhere,
-      include: role !== 'ADMIN' ? [
-        {
-          model: User,
-          as: 'assignedUser',
-          attributes: []
-        }
-      ] : []
+      include: clientInclude
     });
 
     // 2. Visits Count
     const totalVisitsCount = await Visit.count({
       where: visitWhere,
-      include: role !== 'ADMIN' ? [
-        {
-          model: User,
-          as: 'user',
-          attributes: []
-        }
-      ] : []
+      include: visitInclude
     });
 
     // Visit status (commande vs non-commande)
     const visitsByStatus = await Visit.findAll({
       where: visitWhere,
-      attributes: ['status', [sequelize.fn('COUNT', sequelize.col('id')), 'count']],
+      attributes: ['status', [sequelize.fn('COUNT', sequelize.col('Visit.id')), 'count']],
       group: ['status'],
-      include: role !== 'ADMIN' ? [
-        {
-          model: User,
-          as: 'user',
-          attributes: []
-        }
-      ] : []
+      include: visitInclude
     });
 
     // 3. Orders Count
     const totalOrdersCount = await Order.count({
       where: orderWhere,
-      include: role !== 'ADMIN' ? [
-        {
-          model: User,
-          as: 'user',
-          attributes: []
-        }
-      ] : []
+      include: orderInclude
     });
 
     // 4. Total Revenue (Validated / Traité orders)
     const revenueWhere = {
-      ...orderWhere,
       status: { [Op.in]: ['validé', 'traité'] }
     };
+    if (role === 'COMMERCIAL') {
+      revenueWhere.userId = id;
+    }
 
     const revenueResult = await OrderLine.findOne({
       attributes: [
@@ -102,13 +89,22 @@ export const getDashboardStats = async (req, res) => {
           as: 'order',
           where: revenueWhere,
           attributes: [],
-          include: role !== 'ADMIN' ? [
+          required: true,
+          include: role === 'MANAGER' ? [
+            {
+              model: User,
+              as: 'user',
+              attributes: [],
+              where: { managerId: id },
+              required: true
+            }
+          ] : (role === 'COMMERCIAL' ? [
             {
               model: User,
               as: 'user',
               attributes: []
             }
-          ] : []
+          ] : [])
         }
       ],
       raw: true
@@ -118,7 +114,10 @@ export const getDashboardStats = async (req, res) => {
 
     // 5. Monthly Revenue Chart (last 6 months)
     const monthlyRevenue = await Order.findAll({
-      where: revenueWhere,
+      where: {
+        ...orderWhere,
+        status: { [Op.in]: ['validé', 'traité'] }
+      },
       attributes: [
         [sequelize.fn('DATE_FORMAT', sequelize.col('Order.createdAt'), '%Y-%m'), 'month'],
         [sequelize.fn('SUM', sequelize.col('lines.total')), 'revenue']
@@ -129,13 +128,21 @@ export const getDashboardStats = async (req, res) => {
           as: 'lines',
           attributes: []
         },
-        ...(role !== 'ADMIN' ? [
+        ...(role === 'MANAGER' ? [
+          {
+            model: User,
+            as: 'user',
+            attributes: [],
+            where: { managerId: id },
+            required: true
+          }
+        ] : (role === 'COMMERCIAL' ? [
           {
             model: User,
             as: 'user',
             attributes: []
           }
-        ] : [])
+        ] : []))
       ],
       group: [sequelize.fn('DATE_FORMAT', sequelize.col('Order.createdAt'), '%Y-%m')],
       order: [[sequelize.fn('DATE_FORMAT', sequelize.col('Order.createdAt'), '%Y-%m'), 'ASC']],
@@ -147,13 +154,7 @@ export const getDashboardStats = async (req, res) => {
       where: clientWhere,
       attributes: ['category', [sequelize.fn('COUNT', sequelize.col('Client.id')), 'count']],
       group: ['category'],
-      include: role !== 'ADMIN' ? [
-        {
-          model: User,
-          as: 'assignedUser',
-          attributes: []
-        }
-      ] : [],
+      include: clientInclude,
       raw: true
     });
 

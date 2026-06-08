@@ -193,7 +193,14 @@ const Dashboard = () => {
                   </defs>
                   <CartesianGrid stroke="rgba(255,255,255,0.05)" strokeDasharray="3 3" vertical={false} />
                   <XAxis dataKey="month" stroke="var(--text-muted)" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="var(--text-muted)" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}€`} />
+                  <YAxis 
+                    stroke="var(--text-muted)" 
+                    fontSize={11} 
+                    tickLine={false} 
+                    axisLine={false} 
+                    tickFormatter={(value) => `${value}€`} 
+                    domain={[0, dataMax => Math.ceil(dataMax * 1.3)]}
+                  />
                   <Tooltip 
                     contentStyle={{ 
                       background: 'rgba(14, 24, 38, 0.95)', 

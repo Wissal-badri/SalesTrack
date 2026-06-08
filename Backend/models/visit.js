@@ -63,6 +63,10 @@ const Visit = sequelize.define('Visit', {
       'autre'
     ),
     allowNull: true
+  },
+  photoUrl: {
+    type: DataTypes.STRING,
+    allowNull: true  // required on creation, stored as relative path
   }
 });
 

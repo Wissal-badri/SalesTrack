@@ -82,12 +82,16 @@ export const createVisit = async (req, res) => {
   const { clientId, date, purpose, comment, status, nonOrderReason } = req.body;
   const user = req.user;
 
+  // Photo is required for COMMERCIAL role
+  if (user.role === 'COMMERCIAL' && !req.file) {
+    return res.status(400).json({ message: 'Une photo de preuve est obligatoire pour enregistrer une visite.' });
+  }
+
   if (!clientId || !purpose || !status) {
     return res.status(400).json({ message: 'Missing required fields: clientId, purpose, status' });
   }
 
   try {
-    // Check client authorization
     const client = await Client.findByPk(clientId);
     if (!client) {
       return res.status(404).json({ message: 'Client not found' });
@@ -104,6 +108,9 @@ export const createVisit = async (req, res) => {
       }
     }
 
+    // Store relative path for serving
+    const photoUrl = req.file ? `/uploads/visits/${req.file.filename}` : null;
+
     const visit = await Visit.create({
       clientId,
       userId: user.id,
@@ -111,7 +118,8 @@ export const createVisit = async (req, res) => {
       purpose,
       comment,
       status,
-      nonOrderReason: status === 'non-commande' ? nonOrderReason : null
+      nonOrderReason: status === 'non-commande' ? nonOrderReason : null,
+      photoUrl
     });
 
     return res.status(201).json(visit);

@@ -10,8 +10,25 @@ export const getVisitById = async (id) => {
   return response.data;
 };
 
-export const createVisit = async (visitData) => {
-  const response = await api.post('/visits', visitData);
+/**
+ * createVisit — sends multipart/form-data with optional photo file.
+ * visitData: { clientId, date, purpose, comment, status, nonOrderReason }
+ * photoFile: File object from input[type=file]
+ */
+export const createVisit = async (visitData, photoFile) => {
+  const formData = new FormData();
+  Object.entries(visitData).forEach(([key, val]) => {
+    if (val !== null && val !== undefined) {
+      formData.append(key, val);
+    }
+  });
+  if (photoFile) {
+    formData.append('photo', photoFile);
+  }
+
+  const response = await api.post('/visits', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
   return response.data;
 };
 

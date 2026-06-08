@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import userService from '../services/userService';
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
 import { Plus, UserPlus, Mail, ShieldAlert, Edit2, Trash2, X } from 'lucide-react';
 
 const Users = () => {
@@ -11,6 +12,9 @@ const Users = () => {
   // Modal control
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState(null);
+
+  // Delete confirmation
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   // Form states
   const [firstName, setFirstName] = useState('');
@@ -65,15 +69,20 @@ const Users = () => {
     setIsModalOpen(true);
   };
 
-  const handleDeleteUser = async (targetId) => {
+  const handleDeleteUser = async (targetUser) => {
     if (!isAdmin) return;
-    if (window.confirm('Are you sure you want to deactivate and delete this user?')) {
-      try {
-        await userService.deleteUser(targetId);
-        fetchUsers();
-      } catch (error) {
-        alert(error.response?.data?.message || 'Delete operation failed.');
-      }
+    setDeleteTarget({ id: targetUser.id, name: `${targetUser.firstName} ${targetUser.lastName} (${targetUser.email})` });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await userService.deleteUser(deleteTarget.id);
+      fetchUsers();
+    } catch (error) {
+      alert(error.response?.data?.message || 'Delete operation failed.');
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -179,8 +188,8 @@ const Users = () => {
                           <button className="btn btn-secondary" style={{ padding: '0.5rem' }} onClick={() => handleOpenEditModal(u)}>
                             <Edit2 size={14} />
                           </button>
-                          <button className="btn btn-secondary" style={{ padding: '0.5rem', color: 'hsl(var(--color-danger))' }} 
-                            onClick={() => handleDeleteUser(u.id)}
+                          <button className="btn btn-secondary" style={{ padding: '0.5rem', color: 'var(--color-danger)' }}
+                            onClick={() => handleDeleteUser(u)}
                             disabled={user.id === u.id}
                           >
                             <Trash2 size={14} />
@@ -317,6 +326,14 @@ const Users = () => {
           </div>
         </div>
       )}
+
+      <ConfirmDeleteModal
+        isOpen={!!deleteTarget}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        itemName={deleteTarget?.name}
+        message="Voulez-vous vraiment supprimer définitivement ce compte utilisateur ? L'utilisateur perdra immédiatement tout accès au système."
+      />
 
       <style dangerouslySetInnerHTML={{__html: `
         @keyframes fadeIn {

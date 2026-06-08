@@ -3,7 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import visitService from '../services/visitService';
 import clientService from '../services/clientService';
 import VisitModal from '../components/VisitModal';
-import { Plus, Calendar, CheckCircle, AlertCircle, Edit2, Trash2 } from 'lucide-react';
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
+import { Plus, Calendar, Edit2, Trash2, Filter } from 'lucide-react';
 
 const Visits = () => {
   const { user } = useAuth();
@@ -12,13 +13,16 @@ const Visits = () => {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
-  // Filters state
+  // Filters
   const [status, setStatus] = useState('');
   const [clientId, setClientId] = useState('');
 
-  // Modal control
+  // Modal
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingVisit, setEditingVisit] = useState(null);
+
+  // Delete confirmation
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const fetchVisits = async () => {
     setLoading(true);
@@ -27,7 +31,7 @@ const Visits = () => {
       setVisits(data.data);
       setTotal(data.total);
     } catch (error) {
-      console.error('Failed to load visits log:', error);
+      console.error('Failed to load visits:', error);
     } finally {
       setLoading(false);
     }
@@ -35,38 +39,25 @@ const Visits = () => {
 
   const fetchClients = async () => {
     try {
-      // Fetch all clients available to the logged-in user
       const response = await clientService.getClients({ limit: 100 });
       setClients(response.data);
     } catch (error) {
-      console.error('Failed to load clients dropdown list:', error);
+      console.error('Failed to load clients:', error);
     }
   };
 
-  useEffect(() => {
-    fetchVisits();
-  }, [status, clientId]);
+  useEffect(() => { fetchVisits(); }, [status, clientId]);
+  useEffect(() => { fetchClients(); }, []);
 
-  useEffect(() => {
-    fetchClients();
-  }, []);
+  const handleOpenLogModal = () => { setEditingVisit(null); setIsModalOpen(true); };
+  const handleOpenEditModal = (visit) => { setEditingVisit(visit); setIsModalOpen(true); };
 
-  const handleOpenLogModal = () => {
-    setEditingVisit(null);
-    setIsModalOpen(true);
-  };
-
-  const handleOpenEditModal = (visit) => {
-    setEditingVisit(visit);
-    setIsModalOpen(true);
-  };
-
-  const handleSaveVisit = async (visitData) => {
+  const handleSaveVisit = async (visitData, photoFile) => {
     try {
       if (editingVisit) {
         await visitService.updateVisit(editingVisit.id, visitData);
       } else {
-        await visitService.createVisit(visitData);
+        await visitService.createVisit(visitData, photoFile);
       }
       setIsModalOpen(false);
       fetchVisits();
@@ -75,78 +66,61 @@ const Visits = () => {
     }
   };
 
-  const handleDeleteVisit = async (id) => {
-    if (window.confirm('Delete this visit log permanently?')) {
-      try {
-        await visitService.deleteVisit(id);
-        fetchVisits();
-      } catch (error) {
-        alert(error.response?.data?.message || 'Failed to delete visit.');
-      }
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await visitService.deleteVisit(deleteTarget.id);
+      fetchVisits();
+    } catch (error) {
+      alert(error.response?.data?.message || 'Failed to delete visit.');
+    } finally {
+      setDeleteTarget(null);
     }
   };
+
+  // Only COMMERCIAL can create/edit visits
+  const canCreate = user.role === 'COMMERCIAL';
 
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-        <h1>Visits Log</h1>
-        <button className="btn btn-primary" onClick={handleOpenLogModal}>
-          <Plus size={16} /> Log a Visit
-        </button>
+        <h1>Journal des Visites</h1>
+        {canCreate && (
+          <button className="btn btn-primary" onClick={handleOpenLogModal}>
+            <Plus size={16} /> Enregistrer une Visite
+          </button>
+        )}
       </div>
-      <p className="page-subtitle">Track commercial interactions and meeting outcomes</p>
+      <p className="page-subtitle">Suivi des interactions commerciales et résultats de visites</p>
 
-      {/* Filters */}
-      <div className="glass-card" style={{
-        display: 'flex',
-        gap: '1.25rem',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        marginBottom: '2rem',
-        padding: '1rem 1.5rem'
-      }}>
-        {/* Outcome status filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: '220px' }}>
-          <span style={{ fontSize: '0.875rem', color: 'hsl(var(--text-muted))', fontWeight: 600 }}>Outcome:</span>
-          <select
-            className="form-control"
-            style={{ flexGrow: 1 }}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">All Outcomes</option>
-            <option value="commande">Commande (Order Placed)</option>
-            <option value="non-commande">Non-commande (No Order)</option>
+      {/* ── STICKY Filters Bar ── */}
+      <div className="sticky-filter-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexGrow: 1, minWidth: '180px' }}>
+          <Filter size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          <select className="form-control" style={{ flexGrow: 1 }} value={status} onChange={e => setStatus(e.target.value)}>
+            <option value="">Tous les résultats</option>
+            <option value="commande">Commande (Ordre passé)</option>
+            <option value="non-commande">Non-commande</option>
           </select>
         </div>
 
-        {/* Client filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: '220px' }}>
-          <span style={{ fontSize: '0.875rem', color: 'hsl(var(--text-muted))', fontWeight: 600 }}>Client:</span>
-          <select
-            className="form-control"
-            style={{ flexGrow: 1 }}
-            value={clientId}
-            onChange={(e) => setClientId(e.target.value)}
-          >
-            <option value="">All Clients</option>
-            {clients.map(c => (
-              <option key={c.id} value={c.id}>{c.name} ({c.code})</option>
-            ))}
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexGrow: 1, minWidth: '200px' }}>
+          <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>Client :</span>
+          <select className="form-control" style={{ flexGrow: 1 }} value={clientId} onChange={e => setClientId(e.target.value)}>
+            <option value="">Tous les clients</option>
+            {clients.map(c => <option key={c.id} value={c.id}>{c.name} ({c.code})</option>)}
           </select>
         </div>
 
-        <div style={{ color: 'hsl(var(--text-muted))', fontSize: '0.875rem', fontWeight: 500, marginLeft: 'auto' }}>
-          {total} log{total !== 1 ? 's' : ''} recorded
+        <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+          {total} visite{total !== 1 ? 's' : ''}
         </div>
       </div>
 
       {/* Visits Table */}
       <div className="glass-card" style={{ padding: 0 }}>
         {loading ? (
-          <div style={{ padding: '3rem', textAlign: 'center', color: 'hsl(var(--text-muted))' }}>
-            Loading visit logs...
-          </div>
+          <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>Chargement...</div>
         ) : visits.length > 0 ? (
           <div className="table-container">
             <table className="data-table">
@@ -154,11 +128,11 @@ const Visits = () => {
                 <tr>
                   <th>Date</th>
                   <th>Client</th>
-                  <th>Commercial Rep</th>
-                  <th>Purpose</th>
-                  <th>Outcome</th>
-                  <th>Reason for No Order</th>
-                  <th>Observations / Comments</th>
+                  <th>Commercial</th>
+                  <th>Objectif</th>
+                  <th>Résultat</th>
+                  <th>Raison non-commande</th>
+                  <th>Observations</th>
                   <th style={{ textAlign: 'right' }}>Actions</th>
                 </tr>
               </thead>
@@ -167,34 +141,35 @@ const Visits = () => {
                   <tr key={visit.id}>
                     <td style={{ fontWeight: 600 }}>
                       <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                        <Calendar size={14} style={{ color: 'hsl(var(--primary))' }} />
+                        <Calendar size={14} style={{ color: 'var(--color-gold)' }} />
                         {visit.date}
                       </div>
                     </td>
                     <td style={{ fontWeight: 600 }}>
                       {visit.client ? `${visit.client.name} (${visit.client.code})` : '—'}
                     </td>
-                    <td>
-                      {visit.user ? `${visit.user.firstName} ${visit.user.lastName}` : '—'}
-                    </td>
-                    <td><span className="badge badge-info">{visit.purpose}</span></td>
+                    <td>{visit.user ? `${visit.user.firstName} ${visit.user.lastName}` : '—'}</td>
+                    <td><span className="badge badge-info" style={{ fontSize: '0.7rem', textTransform: 'capitalize' }}>{visit.purpose}</span></td>
                     <td>
                       <span className={`badge ${visit.status === 'commande' ? 'badge-success' : 'badge-danger'}`}>
-                        {visit.status === 'commande' ? 'Order' : 'No Order'}
+                        {visit.status === 'commande' ? 'ORDER' : 'NO ORDER'}
                       </span>
                     </td>
-                    <td style={{ color: 'hsl(var(--color-danger))', fontStyle: 'italic' }}>
+                    <td style={{ color: 'var(--color-danger)', fontStyle: 'italic', fontSize: '0.8125rem' }}>
                       {visit.nonOrderReason || '—'}
                     </td>
-                    <td style={{ maxWidth: '280px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {visit.comment || <span style={{ color: 'hsl(var(--text-muted))' }}>No comment</span>}
+                    <td style={{ maxWidth: '260px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                      {visit.comment || <span>—</span>}
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '0.5rem' }}>
-                        <button className="btn btn-secondary" style={{ padding: '0.5rem' }} onClick={() => handleOpenEditModal(visit)}>
-                          <Edit2 size={14} />
-                        </button>
-                        <button className="btn btn-secondary" style={{ padding: '0.5rem', color: 'hsl(var(--color-danger))' }} onClick={() => handleDeleteVisit(visit.id)}>
+                        {canCreate && (
+                          <button className="btn btn-secondary" style={{ padding: '0.5rem' }} onClick={() => handleOpenEditModal(visit)}>
+                            <Edit2 size={14} />
+                          </button>
+                        )}
+                        <button className="btn btn-secondary" style={{ padding: '0.5rem', color: 'var(--color-danger)' }}
+                          onClick={() => setDeleteTarget({ id: visit.id, name: `Visite – ${visit.client?.name || ''} le ${visit.date}` })}>
                           <Trash2 size={14} />
                         </button>
                       </div>
@@ -205,20 +180,31 @@ const Visits = () => {
             </table>
           </div>
         ) : (
-          <div style={{ padding: '3rem', textAlign: 'center', color: 'hsl(var(--text-muted))' }}>
-            No visit logs recorded yet. Click "Log a Visit" to add one.
+          <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>
+            Aucune visite enregistrée. {canCreate && 'Cliquez sur "Enregistrer une Visite" pour commencer.'}
           </div>
         )}
       </div>
 
-      {/* Visit Edit/Create Modal */}
-      <VisitModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        onSave={handleSaveVisit}
-        visit={editingVisit}
-        clients={clients}
+      {/* Delete Confirmation */}
+      <ConfirmDeleteModal
+        isOpen={!!deleteTarget}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        itemName={deleteTarget?.name}
+        message="Voulez-vous vraiment supprimer définitivement cette visite ? Cette action est irréversible."
       />
+
+      {/* Visit Create/Edit Modal */}
+      {canCreate && (
+        <VisitModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          onSave={handleSaveVisit}
+          visit={editingVisit}
+          clients={clients}
+        />
+      )}
     </div>
   );
 };

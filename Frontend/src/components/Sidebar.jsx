@@ -13,11 +13,13 @@ import {
   BookOpen
 } from 'lucide-react';
 import GuideModal from './GuideModal';
+import ProfileModal from './ProfileModal';
 
 const Sidebar = () => {
   const { user, logout } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
 
   const toggleSidebar = () => setIsOpen(!isOpen);
 
@@ -46,8 +48,13 @@ const Sidebar = () => {
       <aside className={`sidebar ${isOpen ? 'open' : ''}`}>
         {/* Scrollable top section: profile + nav */}
         <div className="sidebar-scroll-area">
-          {/* Top User Profile Card */}
-          <div className="sidebar-profile-card">
+          {/* Top User Profile Card — click to open profile popup */}
+          <div
+            className="sidebar-profile-card"
+            onClick={() => setIsProfileOpen(true)}
+            title="Voir mon profil"
+            style={{ cursor: 'pointer' }}
+          >
             <div className="sidebar-avatar">
               {user.firstName?.[0]}{user.lastName?.[0]}
             </div>
@@ -57,6 +64,7 @@ const Sidebar = () => {
             <span className="badge sidebar-role-badge">
               {user.role}
             </span>
+            <span style={{ fontSize: '0.65rem', color: 'var(--text-muted)', marginTop: '0.25rem', opacity: 0.6 }}>Cliquer pour voir le profil</span>
           </div>
 
           {/* Navigation Links */}
@@ -118,6 +126,7 @@ const Sidebar = () => {
       </aside>
 
       <GuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
+      <ProfileModal isOpen={isProfileOpen} onClose={() => setIsProfileOpen(false)} user={user} />
 
       <style dangerouslySetInnerHTML={{__html: `
         /* ── Sidebar shell ── */

@@ -3,7 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import orderService from '../services/orderService';
 import clientService from '../services/clientService';
 import OrderModal from '../components/OrderModal';
-import { Plus, ShoppingBag, Eye, Trash2, X, Check, FileText } from 'lucide-react';
+import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
+import { Plus, ShoppingBag, Eye, Trash2, X, Check, FileText, Filter } from 'lucide-react';
 
 const Orders = () => {
   const { user } = useAuth();
@@ -19,6 +20,9 @@ const Orders = () => {
   // Modal control
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [viewOrder, setViewOrder] = useState(null);
+
+  // Delete confirmation
+  const [deleteTarget, setDeleteTarget] = useState(null);
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -79,13 +83,19 @@ const Orders = () => {
   };
 
   const handleDeleteOrder = async (id) => {
-    if (window.confirm('Delete this order/quote record permanently?')) {
-      try {
-        await orderService.deleteOrder(id);
-        fetchOrders();
-      } catch (error) {
-        alert(error.response?.data?.message || 'Failed to delete order.');
-      }
+    const order = orders.find(o => o.id === id);
+    setDeleteTarget({ id, name: `Commande #${String(id).padStart(5, '0')} — ${order?.client?.name || ''}` });
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await orderService.deleteOrder(deleteTarget.id);
+      fetchOrders();
+    } catch (error) {
+      alert(error.response?.data?.message || 'Failed to delete order.');
+    } finally {
+      setDeleteTarget(null);
     }
   };
 
@@ -113,49 +123,30 @@ const Orders = () => {
       </div>
       <p className="page-subtitle">Track quotes, pending transactions, and commercial revenue</p>
 
-      {/* Filters */}
-      <div className="glass-card" style={{
-        display: 'flex',
-        gap: '1.25rem',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-        marginBottom: '2rem',
-        padding: '1rem 1.5rem'
-      }}>
-        {/* Type Filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: '200px' }}>
-          <span style={{ fontSize: '0.875rem', color: 'hsl(var(--text-muted))', fontWeight: 600 }}>Document Type:</span>
-          <select
-            className="form-control"
-            style={{ flexGrow: 1 }}
-            value={type}
-            onChange={(e) => setType(e.target.value)}
-          >
-            <option value="">All Types</option>
-            <option value="commande">Commande (Order)</option>
-            <option value="devis">Devis (Quote)</option>
+      {/* ── STICKY Filters Bar ── */}
+      <div className="sticky-filter-bar">
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexGrow: 1, minWidth: '200px' }}>
+          <Filter size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
+          <select className="form-control" style={{ flexGrow: 1 }} value={type} onChange={e => setType(e.target.value)}>
+            <option value="">Tous types</option>
+            <option value="commande">Commande</option>
+            <option value="devis">Devis</option>
           </select>
         </div>
 
-        {/* Status Filter */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', minWidth: '200px' }}>
-          <span style={{ fontSize: '0.875rem', color: 'hsl(var(--text-muted))', fontWeight: 600 }}>Status:</span>
-          <select
-            className="form-control"
-            style={{ flexGrow: 1 }}
-            value={status}
-            onChange={(e) => setStatus(e.target.value)}
-          >
-            <option value="">All Statuses</option>
-            <option value="brouillon">Brouillon (Draft)</option>
-            <option value="en attente">En attente (Pending)</option>
-            <option value="validé">Validé (Approved)</option>
-            <option value="traité">Traité (Processed)</option>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexGrow: 1, minWidth: '200px' }}>
+          <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>Statut :</span>
+          <select className="form-control" style={{ flexGrow: 1 }} value={status} onChange={e => setStatus(e.target.value)}>
+            <option value="">Tous les statuts</option>
+            <option value="brouillon">Brouillon</option>
+            <option value="en attente">En attente</option>
+            <option value="validé">Validé</option>
+            <option value="traité">Traité</option>
           </select>
         </div>
 
-        <div style={{ color: 'hsl(var(--text-muted))', fontSize: '0.875rem', fontWeight: 500, marginLeft: 'auto' }}>
-          {total} document{total !== 1 ? 's' : ''} found
+        <div style={{ color: 'var(--text-muted)', fontSize: '0.875rem', fontWeight: 500, whiteSpace: 'nowrap' }}>
+          {total} document{total !== 1 ? 's' : ''}
         </div>
       </div>
 
@@ -350,6 +341,15 @@ const Orders = () => {
           </div>
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <ConfirmDeleteModal
+        isOpen={!!deleteTarget}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={handleConfirmDelete}
+        itemName={deleteTarget?.name}
+        message="Voulez-vous vraiment supprimer définitivement ce document ? Toutes les lignes de commande associées seront également supprimées."
+      />
 
       {/* Order Modal Form */}
       <OrderModal

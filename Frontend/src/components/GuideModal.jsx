@@ -85,17 +85,17 @@ const GuideModal = ({ isOpen, onClose }) => {
                   <tbody>
                     <tr>
                       <td><span className="badge badge-danger">ADMIN</span></td>
-                      <td style={{ userSelect: 'all', fontFamily: 'monospace' }}>admin@salestrack.com</td>
+                      <td style={{ userSelect: 'all', fontFamily: 'monospace', fontSize: '0.8rem' }}>admin@salestrack.com</td>
                       <td style={{ userSelect: 'all', fontFamily: 'monospace' }}>admin123</td>
                     </tr>
                     <tr>
                       <td><span className="badge badge-warning">MANAGER</span></td>
-                      <td style={{ userSelect: 'all', fontFamily: 'monospace' }}>manager@salestrack.com</td>
+                      <td style={{ userSelect: 'all', fontFamily: 'monospace', fontSize: '0.8rem' }}>nadia.elfassi@salestrack.com</td>
                       <td style={{ userSelect: 'all', fontFamily: 'monospace' }}>manager123</td>
                     </tr>
                     <tr>
                       <td><span className="badge badge-success">COMMERCIAL</span></td>
-                      <td style={{ userSelect: 'all', fontFamily: 'monospace' }}>commercial@salestrack.com</td>
+                      <td style={{ userSelect: 'all', fontFamily: 'monospace', fontSize: '0.8rem' }}>commercial@salestrack.com</td>
                       <td style={{ userSelect: 'all', fontFamily: 'monospace' }}>commercial123</td>
                     </tr>
                   </tbody>

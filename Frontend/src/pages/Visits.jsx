@@ -4,7 +4,7 @@ import visitService from '../services/visitService';
 import clientService from '../services/clientService';
 import VisitModal from '../components/VisitModal';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
-import { Plus, Calendar, Edit2, Trash2, Filter } from 'lucide-react';
+import { Plus, Calendar, Edit2, Trash2, Filter, Eye } from 'lucide-react';
 
 const Visits = () => {
   const { user } = useAuth();
@@ -49,15 +49,18 @@ const Visits = () => {
   useEffect(() => { fetchVisits(); }, [status, clientId]);
   useEffect(() => { fetchClients(); }, []);
 
-  const handleOpenLogModal = () => { setEditingVisit(null); setIsModalOpen(true); };
-  const handleOpenEditModal = (visit) => { setEditingVisit(visit); setIsModalOpen(true); };
+  const [isReadOnlyMode, setIsReadOnlyMode] = useState(false);
 
-  const handleSaveVisit = async (visitData, photoFile) => {
+  const handleOpenLogModal = () => { setEditingVisit(null); setIsReadOnlyMode(false); setIsModalOpen(true); };
+  const handleOpenEditModal = (visit) => { setEditingVisit(visit); setIsReadOnlyMode(false); setIsModalOpen(true); };
+  const handleOpenDetailsModal = (visit) => { setEditingVisit(visit); setIsReadOnlyMode(true); setIsModalOpen(true); };
+
+  const handleSaveVisit = async (visitData, photoFiles) => {
     try {
       if (editingVisit) {
         await visitService.updateVisit(editingVisit.id, visitData);
       } else {
-        await visitService.createVisit(visitData, photoFile);
+        await visitService.createVisit(visitData, photoFiles);
       }
       setIsModalOpen(false);
       fetchVisits();
@@ -163,6 +166,9 @@ const Visits = () => {
                     </td>
                     <td style={{ textAlign: 'right' }}>
                       <div style={{ display: 'inline-flex', gap: '0.5rem' }}>
+                        <button className="btn btn-secondary" style={{ padding: '0.5rem', color: 'var(--color-gold)' }} onClick={() => handleOpenDetailsModal(visit)}>
+                          <Eye size={14} />
+                        </button>
                         {canCreate && (
                           <button className="btn btn-secondary" style={{ padding: '0.5rem' }} onClick={() => handleOpenEditModal(visit)}>
                             <Edit2 size={14} />
@@ -195,16 +201,15 @@ const Visits = () => {
         message="Voulez-vous vraiment supprimer définitivement cette visite ? Cette action est irréversible."
       />
 
-      {/* Visit Create/Edit Modal */}
-      {canCreate && (
-        <VisitModal
-          isOpen={isModalOpen}
-          onClose={() => setIsModalOpen(false)}
-          onSave={handleSaveVisit}
-          visit={editingVisit}
-          clients={clients}
-        />
-      )}
+      {/* Visit Create/Edit/Details Modal */}
+      <VisitModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onSave={handleSaveVisit}
+        visit={editingVisit}
+        clients={clients}
+        isReadOnly={isReadOnlyMode}
+      />
     </div>
   );
 };

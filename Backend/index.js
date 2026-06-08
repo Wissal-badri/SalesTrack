@@ -61,6 +61,10 @@ async function startServer() {
     await sequelize.authenticate();
     console.log('Sequelize MySQL connection established successfully.');
     
+    // Automatically sync models to MySQL tables (auto-sync schema)
+    await sequelize.sync({ alter: true });
+    console.log('Database tables synchronized successfully.');
+    
     app.listen(PORT, () => {
       console.log(`SalesTrack server successfully started on http://localhost:${PORT}`);
     });

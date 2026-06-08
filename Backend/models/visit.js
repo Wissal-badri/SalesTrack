@@ -64,9 +64,28 @@ const Visit = sequelize.define('Visit', {
     ),
     allowNull: true
   },
-  photoUrl: {
-    type: DataTypes.STRING,
-    allowNull: true  // required on creation, stored as relative path
+  photoUrls: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+    get() {
+      const rawValue = this.getDataValue('photoUrls');
+      try {
+        return rawValue ? JSON.parse(rawValue) : [];
+      } catch (e) {
+        return [];
+      }
+    },
+    set(val) {
+      this.setDataValue('photoUrls', JSON.stringify(val || []));
+    }
+  },
+  gpsLat: {
+    type: DataTypes.DECIMAL(10, 8),
+    allowNull: true
+  },
+  gpsLng: {
+    type: DataTypes.DECIMAL(11, 8),
+    allowNull: true
   }
 });
 

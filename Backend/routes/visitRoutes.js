@@ -8,8 +8,8 @@ const router = express.Router();
 router.get('/', protect, getVisits);
 router.get('/:id', protect, getVisitById);
 
-// POST: COMMERCIAL only creates visits, photo upload required via multipart/form-data
-router.post('/', protect, authorize('COMMERCIAL'), uploadVisitPhoto.single('photo'), createVisit);
+// POST: COMMERCIAL only creates visits, photos upload required via multipart/form-data
+router.post('/', protect, authorize('COMMERCIAL'), uploadVisitPhoto.array('photos', 10), createVisit);
 
 // PUT: COMMERCIAL only can update visits
 router.put('/:id', protect, authorize('COMMERCIAL'), updateVisit);

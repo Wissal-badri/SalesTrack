@@ -15,15 +15,17 @@ export const getVisitById = async (id) => {
  * visitData: { clientId, date, purpose, comment, status, nonOrderReason }
  * photoFile: File object from input[type=file]
  */
-export const createVisit = async (visitData, photoFile) => {
+export const createVisit = async (visitData, photoFiles) => {
   const formData = new FormData();
   Object.entries(visitData).forEach(([key, val]) => {
     if (val !== null && val !== undefined) {
       formData.append(key, val);
     }
   });
-  if (photoFile) {
-    formData.append('photo', photoFile);
+  if (photoFiles && photoFiles.length > 0) {
+    photoFiles.forEach(file => {
+      formData.append('photos', file);
+    });
   }
 
   const response = await api.post('/visits', formData, {

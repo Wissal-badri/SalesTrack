@@ -157,6 +157,59 @@ export const getDashboardStats = async (req, res) => {
       raw: true
     });
 
+    // 7. Commercial Performance rankings (Leaderboard)
+    let commercialPerformance = [];
+    if (role === 'ADMIN' || role === 'MANAGER') {
+      const userWhere = { role: 'COMMERCIAL' };
+      if (role === 'MANAGER') {
+        userWhere.managerId = id;
+      }
+      
+      const commercials = await User.findAll({
+        where: userWhere,
+        attributes: ['id', 'firstName', 'lastName'],
+        include: [
+          {
+            model: Visit,
+            as: 'visits',
+            attributes: ['id']
+          },
+          {
+            model: Order,
+            as: 'orders',
+            attributes: ['id', 'status'],
+            include: [
+              {
+                model: OrderLine,
+                as: 'lines',
+                attributes: ['total']
+              }
+            ]
+          }
+        ]
+      });
+
+      commercialPerformance = commercials.map(comm => {
+        const totalVisits = comm.visits ? comm.visits.length : 0;
+        const totalRevenue = comm.orders ? comm.orders.reduce((acc, order) => {
+          if (order.status === 'validé' || order.status === 'traité') {
+            const orderTotal = order.lines ? order.lines.reduce((lineAcc, line) => lineAcc + parseFloat(line.total || 0), 0) : 0;
+            return acc + orderTotal;
+          }
+          return acc;
+        }, 0) : 0;
+
+        return {
+          id: comm.id,
+          name: `${comm.firstName} ${comm.lastName}`,
+          visits: totalVisits,
+          revenue: parseFloat(totalRevenue.toFixed(2))
+        };
+      });
+      // Sort by revenue descending
+      commercialPerformance.sort((a, b) => b.revenue - a.revenue || b.visits - a.visits);
+    }
+
     return res.status(200).json({
       kpis: {
         activeClients: activeClientsCount,
@@ -177,7 +230,8 @@ export const getDashboardStats = async (req, res) => {
         clientCategories: clientCategories.map(c => ({
           category: c.category || 'Non spécifié',
           count: parseInt(c.count || 0)
-        }))
+        })),
+        commercialPerformance
       }
     });
   } catch (error) {

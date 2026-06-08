@@ -79,12 +79,13 @@ export const getVisitById = async (req, res) => {
 };
 
 export const createVisit = async (req, res) => {
-  const { clientId, date, purpose, comment, status, nonOrderReason } = req.body;
+  const { clientId, date, purpose, comment, status, nonOrderReason, gpsLat, gpsLng } = req.body;
   const user = req.user;
 
   // Photo is required for COMMERCIAL role
-  if (user.role === 'COMMERCIAL' && !req.file) {
-    return res.status(400).json({ message: 'Une photo de preuve est obligatoire pour enregistrer une visite.' });
+  const hasPhotos = req.files && req.files.length > 0;
+  if (user.role === 'COMMERCIAL' && !hasPhotos) {
+    return res.status(400).json({ message: 'Au moins une photo de preuve est obligatoire pour enregistrer une visite.' });
   }
 
   if (!clientId || !purpose || !status) {
@@ -108,8 +109,11 @@ export const createVisit = async (req, res) => {
       }
     }
 
-    // Store relative path for serving
-    const photoUrl = req.file ? `/uploads/visits/${req.file.filename}` : null;
+    // Store relative paths for serving
+    const photoUrls = req.files ? req.files.map(file => `/uploads/visits/${file.filename}`) : [];
+    
+    const lat = gpsLat ? parseFloat(gpsLat) : null;
+    const lng = gpsLng ? parseFloat(gpsLng) : null;
 
     const visit = await Visit.create({
       clientId,
@@ -119,7 +123,9 @@ export const createVisit = async (req, res) => {
       comment,
       status,
       nonOrderReason: status === 'non-commande' ? nonOrderReason : null,
-      photoUrl
+      photoUrls,
+      gpsLat: lat,
+      gpsLng: lng
     });
 
     return res.status(201).json(visit);

@@ -20,9 +20,20 @@ export const deleteUser = async (id) => {
   return response.data;
 };
 
+export const uploadProfilePicture = async (file) => {
+  const formData = new FormData();
+  formData.append('profilePicture', file);
+  
+  const response = await api.put('/users/profile-picture', formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  });
+  return response.data;
+};
+
 export default {
   getUsers,
   createUser,
   updateUser,
-  deleteUser
+  deleteUser,
+  uploadProfilePicture
 };

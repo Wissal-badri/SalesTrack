@@ -39,6 +39,10 @@ const User = sequelize.define('User', {
       model: 'Users',
       key: 'id'
     }
+  },
+  profilePicture: {
+    type: DataTypes.STRING,
+    allowNull: true
   }
 }, {
   hooks: {

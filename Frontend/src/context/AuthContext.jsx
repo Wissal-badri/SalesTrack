@@ -52,8 +52,13 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const updateUserContext = (updatedUser) => {
+    setUser(updatedUser);
+    localStorage.setItem('salestrack_user', JSON.stringify(updatedUser));
+  };
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, updateUserContext }}>
       {children}
     </AuthContext.Provider>
   );

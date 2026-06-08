@@ -99,3 +99,27 @@ export const uploadVisitPhoto = multer({
   fileFilter,
   limits: { fileSize: 5 * 1024 * 1024 } // 5 MB max
 });
+
+// Profile Pictures Upload Config
+const profileUploadsDir = path.join(__dirname, '../uploads/profiles');
+if (!fs.existsSync(profileUploadsDir)) {
+  fs.mkdirSync(profileUploadsDir, { recursive: true });
+}
+
+const profileStorage = multer.diskStorage({
+  destination: (req, file, cb) => {
+    cb(null, profileUploadsDir);
+  },
+  filename: (req, file, cb) => {
+    const userId = req.user ? req.user.id : 'unknown';
+    const uniqueSuffix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+    const ext = path.extname(file.originalname).toLowerCase();
+    cb(null, `profile-${userId}-${uniqueSuffix}${ext}`);
+  }
+});
+
+export const uploadProfilePhoto = multer({
+  storage: profileStorage,
+  fileFilter,
+  limits: { fileSize: 5 * 1024 * 1024 } // 5 MB max
+});

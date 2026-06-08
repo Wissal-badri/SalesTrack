@@ -123,3 +123,31 @@ export const deleteUser = async (req, res) => {
     return res.status(500).json({ message: 'Internal Server Error' });
   }
 };
+
+export const uploadProfilePicture = async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ message: 'Please upload a file' });
+    }
+
+    const userId = req.user.id;
+    const user = await User.findByPk(userId);
+    
+    if (!user) {
+      return res.status(404).json({ message: 'User not found' });
+    }
+
+    const profilePictureUrl = `/uploads/profiles/${req.file.filename}`;
+    
+    await user.update({ profilePicture: profilePictureUrl });
+
+    const updatedUser = await User.findByPk(userId, {
+      attributes: { exclude: ['password'] }
+    });
+
+    return res.status(200).json(updatedUser);
+  } catch (error) {
+    console.error('Upload profile picture error:', error);
+    return res.status(500).json({ message: 'Internal Server Error' });
+  }
+};

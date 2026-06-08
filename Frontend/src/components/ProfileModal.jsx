@@ -1,5 +1,7 @@
-import React, { useEffect } from 'react';
-import { X, Mail, Shield, User, Phone, Calendar } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { X, Mail, Shield, User, Phone, Calendar, Camera } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { uploadProfilePicture } from '../services/userService';
 
 /**
  * ProfileModal — Luxury profile popup shown when clicking on the sidebar avatar.
@@ -9,6 +11,9 @@ import { X, Mail, Shield, User, Phone, Calendar } from 'lucide-react';
  *  - user: object (from AuthContext)
  */
 const ProfileModal = ({ isOpen, onClose, user }) => {
+  const { updateUserContext } = useAuth();
+  const fileInputRef = useRef(null);
+
   useEffect(() => {
     if (!isOpen) return;
     const handler = (e) => { if (e.key === 'Escape') onClose(); };
@@ -30,7 +35,7 @@ const ProfileModal = ({ isOpen, onClose, user }) => {
     <div
       className="modal-overlay"
       onClick={onClose}
-      style={{ zIndex: 1050, alignItems: 'flex-start', paddingTop: '1rem', paddingLeft: '1rem' }}
+      style={{ zIndex: 1050, alignItems: 'center', justifyContent: 'center' }}
     >
       <div
         onClick={e => e.stopPropagation()}
@@ -80,22 +85,67 @@ const ProfileModal = ({ isOpen, onClose, user }) => {
           gap: '1rem'
         }}>
           {/* Avatar */}
-          <div style={{
-            width: '64px',
-            height: '64px',
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--color-gold), var(--color-gold-dark))',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 800,
-            fontSize: '1.5rem',
-            color: '#000',
-            flexShrink: 0,
-            boxShadow: '0 0 0 3px rgba(212,175,55,0.2), 0 6px 20px rgba(212,175,55,0.2)'
-          }}>
-            {initials}
+          <div 
+            onClick={() => fileInputRef.current?.click()}
+            style={{
+              width: '64px',
+              height: '64px',
+              borderRadius: '50%',
+              background: 'linear-gradient(135deg, var(--color-gold), var(--color-gold-dark))',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 800,
+              fontSize: '1.5rem',
+              color: '#000',
+              flexShrink: 0,
+              boxShadow: '0 0 0 3px rgba(212,175,55,0.2), 0 6px 20px rgba(212,175,55,0.2)',
+              cursor: 'pointer',
+              position: 'relative',
+              overflow: 'hidden'
+            }}
+          >
+            {user.profilePicture ? (
+              <img src={`http://localhost:5000${user.profilePicture}`} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ) : (
+              initials
+            )}
+            <div style={{
+              position: 'absolute',
+              bottom: 0,
+              left: 0,
+              right: 0,
+              background: 'rgba(0,0,0,0.5)',
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              height: '24px',
+              opacity: 0,
+              transition: 'opacity 0.2s ease-in-out',
+            }}
+            onMouseEnter={e => e.currentTarget.style.opacity = 1}
+            onMouseLeave={e => e.currentTarget.style.opacity = 0}
+            >
+              <Camera size={14} color="#fff" />
+            </div>
           </div>
+          <input 
+            type="file" 
+            ref={fileInputRef} 
+            style={{ display: 'none' }} 
+            accept="image/*"
+            onChange={async (e) => {
+              const file = e.target.files[0];
+              if (file) {
+                try {
+                  const updatedUser = await uploadProfilePicture(file);
+                  updateUserContext(updatedUser);
+                } catch (error) {
+                  alert(error.response?.data?.message || 'Failed to upload profile picture');
+                }
+              }
+            }}
+          />
 
           <div style={{ minWidth: 0 }}>
             <div style={{

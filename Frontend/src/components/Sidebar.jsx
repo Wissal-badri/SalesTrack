@@ -55,8 +55,12 @@ const Sidebar = () => {
             title="Voir mon profil"
             style={{ cursor: 'pointer' }}
           >
-            <div className="sidebar-avatar">
-              {user.firstName?.[0]}{user.lastName?.[0]}
+            <div className="sidebar-avatar" style={{ overflow: 'hidden' }}>
+              {user.profilePicture ? (
+                <img src={`http://localhost:5000${user.profilePicture}`} alt="Profile" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              ) : (
+                <>{user.firstName?.[0]}{user.lastName?.[0]}</>
+              )}
             </div>
             <span className="sidebar-username">
               {user.firstName} {user.lastName}

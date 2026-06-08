@@ -153,7 +153,8 @@ const Dashboard = () => {
         />
         <StatCard 
           title="Revenu Total" 
-          value={`${kpis.totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Dhs`}
+          value={`${kpis.totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
+          suffix="Dhs"
           icon={CircleDollarSign}
           description="Chiffre d'affaires validé"
           highlight={true}

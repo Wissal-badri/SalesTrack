@@ -95,7 +95,7 @@ const Dashboard = () => {
   const kpis = stats?.kpis || { activeClients: 0, totalClients: 0, totalVisits: 0, totalOrders: 0, totalRevenue: 0 };
   const charts = stats?.charts || { monthlyRevenue: [], visitsOutcome: [], clientCategories: [], commercialPerformance: [] };
 
-  const PIE_COLORS = ['#d4af37', '#8b9eb3', '#ffffff', '#3b82f6', '#10b981'];
+  const PIE_COLORS = ['#d4af37', '#b87333', '#94a3b8', '#cbd5e1', '#475569'];
 
   return (
     <div>
@@ -115,8 +115,6 @@ const Dashboard = () => {
           <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.25rem' }}>
             <h1 style={{ color: '#fff', letterSpacing: '-0.02em', fontSize: '2.5rem', margin: 0 }}>Tableau de Bord</h1>
             <button 
-              onClick={() => fetchStats(true)} 
-              disabled={refreshing}
               className="btn btn-secondary" 
               style={{ 
                 padding: '0.5rem', 
@@ -129,6 +127,8 @@ const Dashboard = () => {
                 cursor: refreshing ? 'not-allowed' : 'pointer'
               }}
               title="Actualiser les données"
+              onClick={() => !refreshing && fetchStats(true)}
+              disabled={refreshing}
             >
               <RefreshCw size={16} className={refreshing ? 'spin-animation' : ''} style={{ color: 'var(--color-gold)' }} />
             </button>
@@ -153,7 +153,7 @@ const Dashboard = () => {
         />
         <StatCard 
           title="Revenu Total" 
-          value={`${kpis.totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €`}
+          value={`${kpis.totalRevenue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Dhs`}
           icon={CircleDollarSign}
           description="Chiffre d'affaires validé"
           highlight={true}
@@ -175,13 +175,14 @@ const Dashboard = () => {
       {/* Graphs Layout */}
       <div className="dashboard-layout">
         {/* Left Column (2fr): Revenue Area Chart */}
-        <div className="premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: '380px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div className="premium-card" style={{ display: 'flex', flexDirection: 'column', gap: '1rem', minHeight: 'auto', alignSelf: 'flex-start', width: '100%' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
             <h3 style={{ fontSize: '1.125rem', color: '#fff' }}>Évolution des Revenus</h3>
             <span style={{ fontSize: '0.75rem', color: 'var(--color-gold)', border: '1px solid var(--color-gold)', padding: '0.2rem 0.5rem', borderRadius: '4px' }}>6 Derniers Mois</span>
           </div>
           
-          <div style={{ flexGrow: 1, width: '100%', minHeight: '300px', marginTop: '1rem' }}>
+          <div style={{ width: '100%', height: '320px', marginTop: '1rem' }}>
             {charts.monthlyRevenue.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={charts.monthlyRevenue} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
@@ -198,8 +199,8 @@ const Dashboard = () => {
                     fontSize={11} 
                     tickLine={false} 
                     axisLine={false} 
-                    tickFormatter={(value) => `${value}€`} 
-                    domain={[0, dataMax => Math.ceil(dataMax * 1.3)]}
+                    tickFormatter={(value) => `${value}Dhs`} 
+                    domain={[0, dataMax => Math.ceil(dataMax * 1.6)]}
                   />
                   <Tooltip 
                     contentStyle={{ 
@@ -210,7 +211,7 @@ const Dashboard = () => {
                       boxShadow: '0 8px 24px rgba(0, 0, 0, 0.5)'
                     }} 
                   />
-                  <Area type="monotone" dataKey="revenue" stroke="var(--color-gold)" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" name="Revenu (€)" />
+                  <Area type="monotone" dataKey="revenue" stroke="var(--color-gold)" strokeWidth={2} fillOpacity={1} fill="url(#colorRevenue)" name="Revenu (Dhs)" />
                 </AreaChart>
               </ResponsiveContainer>
             ) : (
@@ -219,6 +220,57 @@ const Dashboard = () => {
               </div>
             )}
           </div>
+          </div>
+          
+          {/* Commercial Performance Leaderboard Card (ADMIN and MANAGER only) */}
+          {(user.role === 'ADMIN' || user.role === 'MANAGER') && charts.commercialPerformance && charts.commercialPerformance.length > 0 && (
+            <div className="premium-card" style={{ padding: '1.5rem 2rem', width: '100%' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
+                <h3 style={{ fontSize: '1.25rem', color: '#fff', margin: 0 }}>Performance Commerciale (Classement)</h3>
+                <span style={{ fontSize: '0.75rem', color: 'var(--color-gold)', background: 'rgba(212,175,55,0.08)', padding: '0.25rem 0.75rem', borderRadius: '9999px', border: '1px solid rgba(212,175,55,0.2)' }}>
+                  Temps Réel
+                </span>
+              </div>
+              <div className="table-container" style={{ maxHeight: '350px', overflowY: 'auto' }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th style={{ width: '80px' }}>Rang</th>
+                      <th>Commercial</th>
+                      <th style={{ textAlign: 'center', width: '200px' }}>Visites Réalisées</th>
+                      <th style={{ textAlign: 'right', width: '250px' }}>Chiffre d'Affaires Généré</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {charts.commercialPerformance.map((comm, idx) => (
+                      <tr key={comm.id}>
+                        <td style={{ fontWeight: 700 }}>
+                          <span style={{ 
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '50%',
+                            background: idx === 0 ? 'rgba(212,175,55,0.2)' : idx === 1 ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.03)',
+                            color: idx === 0 ? 'var(--color-gold)' : '#fff',
+                            border: idx === 0 ? '1px solid var(--color-gold)' : '1px solid rgba(255,255,255,0.1)'
+                          }}>
+                            {idx + 1}
+                          </span>
+                        </td>
+                        <td style={{ fontWeight: 600 }}>{comm.name}</td>
+                        <td style={{ textAlign: 'center', fontWeight: 500 }}>{comm.visits}</td>
+                        <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-gold)' }}>
+                          {comm.revenue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Dhs
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Right Column (1fr): Pie Charts vertical stack */}
@@ -302,7 +354,7 @@ const Dashboard = () => {
                           strokeWidth={2}
                         >
                           {charts.visitsOutcome.map((entry, index) => {
-                            const color = entry.status === 'commande' ? '#10b981' : '#ef4444';
+                            const color = entry.status === 'commande' ? '#d4af37' : '#475569';
                             return <Cell key={`cell-${index}`} fill={color} />;
                           })}
                         </Pie>
@@ -321,7 +373,7 @@ const Dashboard = () => {
                     {charts.visitsOutcome.map((item, index) => (
                       <div key={item.status} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: item.status === 'commande' ? '#10b981' : '#ef4444' }} />
+                          <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: item.status === 'commande' ? '#d4af37' : '#475569' }} />
                           <span style={{ color: 'var(--text-muted)' }}>
                             {item.status === 'commande' ? 'Commande' : 'Sans achat'}
                           </span>
@@ -342,55 +394,6 @@ const Dashboard = () => {
         </div>
       </div>
 
-      {/* Commercial Performance Leaderboard Card (ADMIN and MANAGER only) */}
-      {(user.role === 'ADMIN' || user.role === 'MANAGER') && charts.commercialPerformance && charts.commercialPerformance.length > 0 && (
-        <div className="premium-card" style={{ marginTop: '2rem', padding: '1.5rem 2rem' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-            <h3 style={{ fontSize: '1.25rem', color: '#fff', margin: 0 }}>Performance Commerciale (Classement)</h3>
-            <span style={{ fontSize: '0.75rem', color: 'var(--color-gold)', background: 'rgba(212,175,55,0.08)', padding: '0.25rem 0.75rem', borderRadius: '9999px', border: '1px solid rgba(212,175,55,0.2)' }}>
-              Temps Réel
-            </span>
-          </div>
-          <div className="table-container" style={{ maxHeight: '350px', overflowY: 'auto' }}>
-            <table className="data-table">
-              <thead>
-                <tr>
-                  <th style={{ width: '80px' }}>Rang</th>
-                  <th>Commercial</th>
-                  <th style={{ textAlign: 'center', width: '200px' }}>Visites Réalisées</th>
-                  <th style={{ textAlign: 'right', width: '250px' }}>Chiffre d'Affaires Généré</th>
-                </tr>
-              </thead>
-              <tbody>
-                {charts.commercialPerformance.map((comm, idx) => (
-                  <tr key={comm.id}>
-                    <td style={{ fontWeight: 700 }}>
-                      <span style={{ 
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '50%',
-                        background: idx === 0 ? 'rgba(212,175,55,0.2)' : idx === 1 ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.03)',
-                        color: idx === 0 ? 'var(--color-gold)' : '#fff',
-                        border: idx === 0 ? '1px solid var(--color-gold)' : '1px solid rgba(255,255,255,0.1)'
-                      }}>
-                        {idx + 1}
-                      </span>
-                    </td>
-                    <td style={{ fontWeight: 600 }}>{comm.name}</td>
-                    <td style={{ textAlign: 'center', fontWeight: 500 }}>{comm.visits}</td>
-                    <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-gold)' }}>
-                      {comm.revenue.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

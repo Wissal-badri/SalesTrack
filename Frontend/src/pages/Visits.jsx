@@ -14,6 +14,10 @@ const Visits = () => {
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
 
+  // Pagination
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(15);
+
   // Filters
   const [status, setStatus] = useState('');
   const [clientId, setClientId] = useState('');
@@ -28,7 +32,8 @@ const Visits = () => {
   const fetchVisits = async () => {
     setLoading(true);
     try {
-      const data = await visitService.getVisits({ status, clientId });
+      const offset = (page - 1) * limit;
+      const data = await visitService.getVisits({ status, clientId, limit, offset });
       setVisits(data.data);
       setTotal(data.total);
     } catch (error) {
@@ -47,7 +52,7 @@ const Visits = () => {
     }
   };
 
-  useEffect(() => { fetchVisits(); }, [status, clientId]);
+  useEffect(() => { fetchVisits(); }, [status, clientId, page, limit]);
   useEffect(() => { fetchClients(); }, []);
 
   const [isReadOnlyMode, setIsReadOnlyMode] = useState(false);
@@ -123,7 +128,7 @@ const Visits = () => {
       <div className="sticky-filter-bar">
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexGrow: 1, minWidth: '180px' }}>
           <Filter size={16} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
-          <select className="form-control" style={{ flexGrow: 1 }} value={status} onChange={e => setStatus(e.target.value)}>
+          <select className="form-control" style={{ flexGrow: 1 }} value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}>
             <option value="">Tous les résultats</option>
             <option value="commande">Commande (Ordre passé)</option>
             <option value="non-commande">Non-commande</option>
@@ -132,7 +137,7 @@ const Visits = () => {
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', flexGrow: 1, minWidth: '200px' }}>
           <span style={{ fontSize: '0.8125rem', color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>Client :</span>
-          <select className="form-control" style={{ flexGrow: 1 }} value={clientId} onChange={e => setClientId(e.target.value)}>
+          <select className="form-control" style={{ flexGrow: 1 }} value={clientId} onChange={e => { setClientId(e.target.value); setPage(1); }}>
             <option value="">Tous les clients</option>
             {clients.map(c => <option key={c.id} value={c.id}>{c.name} ({c.code})</option>)}
           </select>
@@ -207,6 +212,44 @@ const Visits = () => {
                 ))}
               </tbody>
             </table>
+
+            {/* Pagination Controls */}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.5rem', borderTop: '1px solid rgba(255, 255, 255, 0.05)', background: 'rgba(10, 17, 26, 0.3)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>Afficher par page :</span>
+                <select 
+                  className="form-control" 
+                  style={{ width: '70px', padding: '0.3rem' }}
+                  value={limit}
+                  onChange={(e) => { setLimit(Number(e.target.value)); setPage(1); }}
+                >
+                  <option value={15}>15</option>
+                  <option value={30}>30</option>
+                  <option value={45}>45</option>
+                </select>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <button 
+                  className="btn btn-secondary" 
+                  disabled={page === 1}
+                  onClick={() => setPage(p => Math.max(1, p - 1))}
+                  style={{ padding: '0.4rem 0.8rem' }}
+                >
+                  Précédent
+                </button>
+                <span style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>
+                  Page {page} sur {Math.max(1, Math.ceil(total / limit))}
+                </span>
+                <button 
+                  className="btn btn-secondary" 
+                  disabled={page >= Math.ceil(total / limit)}
+                  onClick={() => setPage(p => p + 1)}
+                  style={{ padding: '0.4rem 0.8rem' }}
+                >
+                  Suivant
+                </button>
+              </div>
+            </div>
           </div>
         ) : (
           <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>

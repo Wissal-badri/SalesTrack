@@ -211,7 +211,7 @@ const OrderModal = ({ isOpen, onClose, onSave, clients = [] }) => {
                     <input 
                       type="number"
                       className="form-control"
-                      placeholder="Unit Price (€)"
+                      placeholder="Unit Price (Dhs)"
                       step="0.01"
                       min="0.00"
                       value={line.unitPrice}
@@ -224,7 +224,7 @@ const OrderModal = ({ isOpen, onClose, onSave, clients = [] }) => {
                       textAlign: 'right',
                       fontWeight: 600
                     }}>
-                      {((parseInt(line.quantity) || 0) * (parseFloat(line.unitPrice) || 0)).toFixed(2)} €
+                      {((parseInt(line.quantity) || 0) * (parseFloat(line.unitPrice) || 0)).toFixed(2)} Dhs
                     </div>
                     <button type="button" className="btn btn-secondary" onClick={() => handleRemoveLine(index)} style={{
                       padding: '0.75rem',
@@ -257,7 +257,7 @@ const OrderModal = ({ isOpen, onClose, onSave, clients = [] }) => {
                   borderRadius: 'var(--radius-sm)',
                   border: '1px solid hsl(var(--secondary) / 0.2)'
                 }}>
-                  {orderTotal.toFixed(2)} €
+                  {orderTotal.toFixed(2)} Dhs
                 </span>
               </div>
             </div>

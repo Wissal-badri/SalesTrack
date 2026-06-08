@@ -8,8 +8,6 @@ export const getVisits = async (req, res) => {
 
   if (role === 'COMMERCIAL') {
     whereClause.userId = id;
-  } else if (role === 'MANAGER') {
-    whereClause['$user.managerId$'] = id;
   }
 
   if (status) {
@@ -32,7 +30,8 @@ export const getVisits = async (req, res) => {
         {
           model: User,
           as: 'user',
-          attributes: ['id', 'firstName', 'lastName', 'role', 'managerId']
+          attributes: ['id', 'firstName', 'lastName', 'role', 'managerId'],
+          ...(role === 'MANAGER' ? { where: { managerId: id } } : {})
         }
       ],
       limit: parseInt(limit),

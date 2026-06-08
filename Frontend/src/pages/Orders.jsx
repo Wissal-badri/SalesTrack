@@ -114,7 +114,7 @@ const Orders = () => {
   };
 
   const handleExportCSV = () => {
-    const headers = ['ID Document', 'Client', 'Code Client', 'Commercial', 'Type', 'Date de Création', 'Statut', 'Montant Total (€)'];
+    const headers = ['ID Document', 'Client', 'Code Client', 'Commercial', 'Type', 'Date de Création', 'Statut', 'Montant Total (Dhs)'];
     const dataToExport = orders.map(order => {
       const grandTotal = calculateGrandTotal(order.lines);
       return [
@@ -143,8 +143,8 @@ const Orders = () => {
       <tr>
         <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: left; font-weight: 500;">${line.productName}</td>
         <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: center;">${line.quantity}</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${parseFloat(line.unitPrice).toFixed(2)} €</td>
-        <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; font-weight: bold; color: #1e2c3d;">${parseFloat(line.total).toFixed(2)} €</td>
+        <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right;">${parseFloat(line.unitPrice).toFixed(2)} Dhs</td>
+        <td style="padding: 10px; border-bottom: 1px solid #eee; text-align: right; font-weight: bold; color: #1e2c3d;">${parseFloat(line.total).toFixed(2)} Dhs</td>
       </tr>
     `).join('') || '';
 
@@ -320,7 +320,7 @@ const Orders = () => {
 
             <div class="total-banner">
               <span class="total-label">Montant Total de la Commande :</span>
-              <span class="total-amount">${grandTotal.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €</span>
+              <span class="total-amount">${grandTotal.toLocaleString('fr-FR', { minimumFractionDigits: 2 })} Dhs</span>
             </div>
 
             <div class="footer-note">
@@ -454,7 +454,7 @@ const Orders = () => {
                         </select>
                       </td>
                       <td style={{ textAlign: 'right', fontWeight: 700, color: 'var(--color-gold)', whiteSpace: 'nowrap' }}>
-                        {grandTotal.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} €
+                        {grandTotal.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} Dhs
                       </td>
                       <td style={{ textAlign: 'right' }}>
                         <div style={{ display: 'inline-flex', gap: '0.5rem' }}>
@@ -542,9 +542,9 @@ const Orders = () => {
                         <tr key={line.id}>
                           <td style={{ fontWeight: 600 }}>{line.productName}</td>
                           <td style={{ textAlign: 'center' }}>{line.quantity}</td>
-                          <td style={{ textAlign: 'right' }}>{parseFloat(line.unitPrice).toFixed(2)} €</td>
+                          <td style={{ textAlign: 'right' }}>{parseFloat(line.unitPrice).toFixed(2)} Dhs</td>
                           <td style={{ textAlign: 'right', fontWeight: 600, color: 'var(--color-gold)', whiteSpace: 'nowrap' }}>
-                            {parseFloat(line.total).toFixed(2)} €
+                            {parseFloat(line.total).toFixed(2)} Dhs
                           </td>
                         </tr>
                       ))}
@@ -565,7 +565,7 @@ const Orders = () => {
               }}>
                 <span style={{ fontWeight: 600, color: 'var(--text-muted)' }}>Montant Total (TTC) :</span>
                 <span style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--color-gold)', fontFamily: 'var(--font-heading)' }}>
-                  {calculateGrandTotal(viewOrder.lines).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} €
+                  {calculateGrandTotal(viewOrder.lines).toLocaleString('fr-FR', { minimumFractionDigits: 2 })} Dhs
                 </span>
               </div>
             </div>

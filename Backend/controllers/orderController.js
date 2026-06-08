@@ -8,8 +8,6 @@ export const getOrders = async (req, res) => {
 
   if (role === 'COMMERCIAL') {
     whereClause.userId = id;
-  } else if (role === 'MANAGER') {
-    whereClause['$user.managerId$'] = id;
   }
 
   if (status) {
@@ -36,7 +34,8 @@ export const getOrders = async (req, res) => {
         {
           model: User,
           as: 'user',
-          attributes: ['id', 'firstName', 'lastName', 'role', 'managerId']
+          attributes: ['id', 'firstName', 'lastName', 'role', 'managerId'],
+          ...(role === 'MANAGER' ? { where: { managerId: id } } : {})
         },
         {
           model: OrderLine,

@@ -92,24 +92,24 @@ export const getDashboardStats = async (req, res) => {
       status: { [Op.in]: ['validé', 'traité'] }
     };
 
-    const revenueResult = await Order.findOne({
-      where: revenueWhere,
+    const revenueResult = await OrderLine.findOne({
       attributes: [
-        [sequelize.fn('SUM', sequelize.col('lines.total')), 'totalRevenue']
+        [sequelize.fn('SUM', sequelize.col('OrderLine.total')), 'totalRevenue']
       ],
       include: [
         {
-          model: OrderLine,
-          as: 'lines',
-          attributes: []
-        },
-        ...(role !== 'ADMIN' ? [
-          {
-            model: User,
-            as: 'user',
-            attributes: []
-          }
-        ] : [])
+          model: Order,
+          as: 'order',
+          where: revenueWhere,
+          attributes: [],
+          include: role !== 'ADMIN' ? [
+            {
+              model: User,
+              as: 'user',
+              attributes: []
+            }
+          ] : []
+        }
       ],
       raw: true
     });

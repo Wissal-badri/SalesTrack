@@ -79,25 +79,31 @@ input, select, textarea, button {
 /* App Container Layout */
 .app-container {
   display: flex;
-  min-height: 100vh;
+  height: 100vh;          /* exact viewport — no outer scroll */
+  overflow: hidden;        /* children handle their own scroll */
   position: relative;
 }
 
 .main-content {
-  flex-grow: 1;
+  flex: 1;
+  min-width: 0;           /* prevents flex blowout */
   padding: 2.5rem;
-  overflow-y: auto;
-  max-height: 100vh;
-  width: 100%;
+  overflow-y: auto;       /* page content scrolls here */
+  height: 100vh;
 }
 
 @media (max-width: 768px) {
   .app-container {
     flex-direction: column;
+    overflow: visible;
+    height: auto;
   }
   .main-content {
     padding: 1.25rem;
     margin-top: 60px;
+    height: auto;
+    min-height: calc(100vh - 60px);
+    overflow-y: auto;
   }
 }
 
@@ -354,44 +360,57 @@ h1 {
   align-items: center;
   justify-content: center;
   z-index: 1000;
-  padding: 1rem;
+  padding: 1.5rem;
+  overflow-y: auto;     /* if viewport is very short the modal itself can scroll */
 }
 
 .modal-content {
-  background: rgba(14, 24, 38, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(14, 24, 38, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.07);
   border-radius: var(--radius-lg);
   width: 100%;
   max-width: 600px;
-  max-height: 90vh;
-  overflow-y: hidden;
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 0, 0, 0.5);
+  /* key fix: max-height relative to viewport but allow internal scroll */
+  max-height: calc(100vh - 3rem);
   display: flex;
   flex-direction: column;
+  overflow: hidden;     /* clips rounded corners — body scrolls instead */
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(0, 0, 0, 0.5);
   position: relative;
+  margin: auto;         /* center inside overlay when it scrolls */
 }
 
 .modal-header {
+  flex-shrink: 0;       /* header never shrinks */
   padding: 1.5rem 2rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   justify-content: space-between;
   align-items: center;
 }
 
 .modal-body {
-  padding: 2rem;
-  overflow-y: auto;
-  flex-grow: 1;
+  flex: 1;              /* takes remaining space */
+  padding: 1.75rem 2rem;
+  overflow-y: auto;     /* THIS is where content scrolls */
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-color) transparent;
+}
+.modal-body::-webkit-scrollbar { width: 5px; }
+.modal-body::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 4px;
 }
 
 .modal-footer {
+  flex-shrink: 0;       /* footer never shrinks */
   padding: 1.25rem 2rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
+  gap: 0.75rem;
   align-items: center;
-  background: rgba(10, 17, 26, 0.4);
+  background: rgba(10, 17, 26, 0.5);
 }
 
 /* Grid & Dashboard utilities */

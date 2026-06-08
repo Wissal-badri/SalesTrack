@@ -164,16 +164,16 @@ const GuideModal = ({ isOpen, onClose }) => {
 
         </div>
         
-        <div className="modal-footer">
+        <div className="modal-footer" style={{ justifyContent: 'space-between' }}>
           {/* Progress Indicators */}
-          <div style={{ display: 'flex', gap: '0.5rem' }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
             {[0, 1, 2].map(i => (
               <div key={i} style={{
-                width: '8px',
+                width: i === currentPage ? '20px' : '8px',
                 height: '8px',
-                borderRadius: '50%',
-                background: i === currentPage ? 'var(--color-gold)' : 'rgba(255,255,255,0.2)',
-                transition: 'background 0.3s'
+                borderRadius: '9999px',
+                background: i === currentPage ? 'var(--color-gold)' : 'rgba(255,255,255,0.15)',
+                transition: 'all 0.3s ease'
               }} />
             ))}
           </div>
@@ -184,7 +184,7 @@ const GuideModal = ({ isOpen, onClose }) => {
               className="btn btn-secondary" 
               onClick={handlePrev}
               disabled={currentPage === 0}
-              style={{ opacity: currentPage === 0 ? 0 : 1, transition: 'opacity 0.2s', padding: '0.6rem 1rem' }}
+              style={{ opacity: currentPage === 0 ? 0 : 1, pointerEvents: currentPage === 0 ? 'none' : 'auto', transition: 'opacity 0.2s', padding: '0.6rem 1rem' }}
             >
               <ArrowLeft size={16} /> Précédent
             </button>
